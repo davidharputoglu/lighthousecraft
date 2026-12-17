@@ -1,3 +1,18 @@
+export type RamTierId = "min" | "medium" | "optimal" | "max";
+
+export type RamTier = {
+  id: RamTierId;
+  memoryMb: number;
+  players: number;
+};
+
+export type MemoryPlan = {
+  totalRamMb: number;
+  cores: number;
+  maxRamMb: number;
+  tiers: RamTier[];
+};
+
 export type SystemInfo = {
   totalRamMb: number;
   freeRamMb: number;
@@ -6,6 +21,7 @@ export type SystemInfo = {
   arch: string;
   hostname: string;
   recommendedMemoryMb: number;
+  memoryPlan?: MemoryPlan;
 };
 
 export type JavaInstall = {

@@ -559,6 +559,19 @@ export const fr = {
   "theme.nationalTitle": "Équipes nationales",
   "theme.footballTitle": "Football — Süper Lig",
   "theme.basketballTitle": "Basket — Basketbol Süper Ligi",
+  "ram.title": "Ce que cette machine peut faire",
+  "ram.subtitle": "RAM totale : {total} · {cores} cœurs · Mémoire max conseillée pour un serveur : {max}.",
+  "ram.tier.min": "Minimum",
+  "ram.tier.medium": "Moyen",
+  "ram.tier.optimal": "Optimal",
+  "ram.tier.max": "Maximum",
+  "ram.tier.minDesc": "Petit serveur privé : jusqu'à environ {players} joueurs.",
+  "ram.tier.mediumDesc": "Serveur entre amis : jusqu'à environ {players} joueurs, avec quelques plugins.",
+  "ram.tier.optimalDesc": "Bon serveur communautaire : jusqu'à environ {players} joueurs, plugins ou mods raisonnables.",
+  "ram.tier.maxDesc": "Capacité maximale : jusqu'à environ {players} joueurs. Le reste de la RAM est gardé pour le système.",
+  "ram.players": "≈ {count} joueurs",
+  "ram.current": "Avec {memory}, cette machine peut accueillir environ {players} joueurs.",
+  "ram.note": "Estimations pour Vanilla ou Paper, sans gros mods ni plugins lourds. Les mods, les plugins lourds et les grandes constructions réduisent ce nombre.",
 } as const;
 
 export type MessageKey = keyof typeof fr;

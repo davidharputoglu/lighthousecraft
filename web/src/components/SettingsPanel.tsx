@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { formatGb, useI18n } from "../i18n";
 import type { MessageKey } from "../locales/fr";
-import type { Server, ServerSettingsData, SettingProperty, SettingsSaveResult } from "../types";
+import type { Server, ServerSettingsData, SettingProperty, SettingsSaveResult, SystemInfo } from "../types";
+import { RamPlan } from "./RamPlan";
 
 type Field = {
   key: string;
@@ -136,6 +137,7 @@ export function SettingsPanel({ id, onSaved }: Props) {
   const [custom, setCustom] = useState<SettingProperty[]>([]);
   const [eula, setEula] = useState(false);
   const [memoryText, setMemoryText] = useState("2048");
+  const [system, setSystem] = useState<SystemInfo | null>(null);
   const [jvmArgs, setJvmArgs] = useState("");
   const [newKey, setNewKey] = useState("");
   const [newValue, setNewValue] = useState("");
@@ -169,6 +171,18 @@ export function SettingsPanel({ id, onSaved }: Props) {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  useEffect(() => {
+    let alive = true;
+    api<SystemInfo>("/system")
+      .then((info) => {
+        if (alive) setSystem(info);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const dirty = useMemo(() => {
     if (!baseline || !data) return false;
@@ -352,6 +366,14 @@ export function SettingsPanel({ id, onSaved }: Props) {
             <span className="hint">{t("settings.jvmArgsHint")}</span>
           </label>
         </div>
+        <RamPlan
+          system={system}
+          memoryMb={memoryValid ? memory : 0}
+          onPick={(mb) => {
+            setMemoryText(String(mb));
+            setSuccess(null);
+          }}
+        />
       </div>
 
       {!data.proxy && (

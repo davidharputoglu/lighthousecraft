@@ -3,7 +3,7 @@ import path from "node:path";
 import express from "express";
 
 import { WEB_DIST } from "./paths.js";
-import { getSystemInfo, recommendMemory } from "./system.js";
+import { buildMemoryPlan, getSystemInfo, recommendMemory } from "./system.js";
 import { detectJava, installPortableJava, installCommand, pickJava } from "./java.js";
 import { getVersionDetails, guessJavaMajor } from "./versions.js";
 import { checkPort } from "./port.js";
@@ -20,7 +20,11 @@ const PORT = Number(process.env.MC_PORT ?? 8787);
 
 app.get("/api/system", (_req, res) => {
   const info = getSystemInfo();
-  res.json({ ...info, recommendedMemoryMb: recommendMemory(info.totalRamMb, 10) });
+  res.json({
+    ...info,
+    recommendedMemoryMb: recommendMemory(info.totalRamMb, 10),
+    memoryPlan: buildMemoryPlan(info),
+  });
 });
 
 async function configResponse() {
@@ -137,7 +141,7 @@ app.post("/api/advice", (req, res) => {
   const warnings: string[] = [];
   if (system.cores < 2) warnings.push("Le processeur a moins de 2 cœurs : les joueurs sentiront des ralentissements.");
   if (system.totalRamMb < 4096) warnings.push("Moins de 4 Go de RAM : un petit serveur seulement est possible.");
-  res.json({ memoryMb, warnings, system });
+  res.json({ memoryMb, warnings, system: { ...system, memoryPlan: buildMemoryPlan(system) } });
 });
 
 app.post("/api/port/check", async (req, res, next) => {
@@ -297,7 +301,7 @@ app.get("/api/servers/:id/logs", (req, res, next) => {
   }
 });
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.5", javaFallback: guessJavaMajor("1.21") }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.6", javaFallback: guessJavaMajor("1.21") }));
 
 // Production: serve the built React app.
 if (fs.existsSync(WEB_DIST)) {

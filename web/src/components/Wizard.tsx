@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import { formatGb, useI18n } from "../i18n";
 import { localizeServerMessage } from "../serverMessages";
+import { RamPlan } from "./RamPlan";
 import type { JavaInstall, PortCheck, Server, SystemInfo, VersionEntry } from "../types";
 
 const TYPES = [
@@ -77,6 +78,7 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
   const typeInfo = TYPES.find((item) => item.id === type) ?? TYPES[0];
 
   const maxMemoryMb = useMemo(() => {
+    if (system?.memoryPlan) return system.memoryPlan.maxRamMb;
     const total = system?.totalRamMb ?? 8192;
     return Math.max(1024, Math.min(total - 1024, 16384));
   }, [system]);
@@ -321,10 +323,10 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
               </span>
               <input
                 type="range"
-                min={1024}
+                min={Math.min(512, maxMemoryMb)}
                 max={maxMemoryMb}
                 step={512}
-                value={Math.min(memoryMb, maxMemoryMb)}
+                value={Math.min(Math.max(memoryMb, 512), maxMemoryMb)}
                 onChange={(event) => setMemoryMb(Number(event.target.value))}
               />
               <span className="hint">
@@ -335,6 +337,8 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
                 })}
               </span>
             </label>
+
+            <RamPlan system={system} memoryMb={memoryMb} onPick={(mb) => setMemoryMb(mb)} />
 
             <label className="field">
               <span className="label">{t("wizard.players")}</span>
