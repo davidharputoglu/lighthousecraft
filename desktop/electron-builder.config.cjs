@@ -53,7 +53,7 @@ module.exports = {
     executableName: "lighthousecraft",
     synopsis: "Gestionnaire de serveurs Minecraft",
     description:
-      "Créez et gérez vos serveurs Minecraft (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, proxys) depuis une interface en français.",
+      "LighthouseCraft — create and manage your Minecraft servers in 7 languages (Windows, Linux, Docker). | Créez et gérez vos serveurs Minecraft en 7 langues (Windows, Linux, Docker). | Minecraft sunucularınızı 7 dilde oluşturun ve yönetin (Windows, Linux, Docker).",
     maintainer: "David HARPUTOGLU <kasparof57@gmail.com>",
     target: [
       { target: "AppImage", arch: ["x64"] },

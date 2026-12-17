@@ -1,9 +1,9 @@
 {
   "name": "lighthousecraft-desktop",
   "productName": "LighthouseCraft",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "Créez et gérez vos serveurs Minecraft (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, proxys) depuis une interface en français.",
+  "description": "LighthouseCraft — create and manage your Minecraft servers in 7 languages (Windows, Linux, Docker). | Créez et gérez vos serveurs Minecraft en 7 langues (Windows, Linux, Docker). | Minecraft sunucularınızı 7 dilde oluşturun ve yönetin (Windows, Linux, Docker).",
   "homepage": "https://github.com/davidharputoglu/lighthousecraft",
   "author": "David HARPUTOGLU (aidé par IA) <kasparof57@gmail.com>",
   "license": "AGPL-3.0-only",
