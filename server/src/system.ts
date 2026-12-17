@@ -28,12 +28,7 @@ export type MemoryPlan = {
 export function getSystemInfo(): SystemInfo {
   const totalRamMb = Math.floor(os.totalmem() / 1048576);
   const freeRamMb = Math.floor(os.freemem() / 1048576);
-  const platform =
-    process.platform === "win32"
-      ? "Windows"
-      : process.platform === "darwin"
-        ? "macOS"
-        : "Linux";
+  const platform = process.platform === "win32" ? "Windows" : "Linux";
   return {
     totalRamMb,
     freeRamMb,

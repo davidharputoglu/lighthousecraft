@@ -585,7 +585,6 @@ export const tr: Record<MessageKey, string> = {
   "wizard.edition.javaDesc": "Java ile klasik sunucular: Vanilla, Paper, Fabric, modlar, eklentiler ve proxyler.",
   "wizard.edition.bedrock": "Bedrock Edition",
   "wizard.edition.bedrockDesc": "Windows ve Linux için resmi Bedrock sunucusu. Java yok, Java eklentisi veya modu yok.",
-  "wizard.edition.bedrockUnsupported": "Bedrock Dedicated Server yalnızca Windows ve Linux'ta kullanılabilir.",
   "wizard.bedrockTypeNote": "Bedrock Dedicated Server, Minecraft Bedrock'ın resmi sunucusudur. Windows ve Linux'ta Java olmadan çalışır. Bedrock oyuncuları seçilen UDP portuna bağlanır (varsayılan 19132). Java ve Bedrock sunucularını yan yana tutabilirsiniz: her birinin kendi klasörü ve dosyaları vardır.",
   "wizard.bedrockVersionNote": "Uygulama, Bedrock Dedicated Server'ın en son resmi sürümünü sunar.",
   "wizard.memoryBedrockNote": "Bedrock Dedicated Server'da sabit bir RAM sınırı ayarlanamaz: ihtiyaç duyduğu belleği kullanır. Aşağıdaki plan bu makine için yalnızca bir tahmindir.",

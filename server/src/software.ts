@@ -4,7 +4,7 @@
  */
 import { getVersionDetails, guessJavaMajor, listVersions } from "./versions.js";
 
-export const HTTP_UA = "LighthouseCraft/0.1.7 (self-hosted Minecraft server manager)";
+export const HTTP_UA = "LighthouseCraft/0.1.8 (self-hosted Minecraft server manager)";
 
 export type SoftwareId =
   | "vanilla"

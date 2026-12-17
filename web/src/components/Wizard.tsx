@@ -271,25 +271,20 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
             <h2 className="section-title">{t("wizard.editionLabel")}</h2>
             <p className="muted">{t("wizard.editionSubtitle")}</p>
             <div className="edition-grid">
-              {EDITIONS.map((item) => {
-                const unsupported = item.id === "bedrock" && system?.platform === "macOS";
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`edition-card ${edition === item.id ? "selected" : ""}`}
-                    disabled={unsupported}
-                    onClick={() => chooseEdition(item.id)}
-                  >
-                    <span className="edition-head">
-                      <span className="type-name">{t(item.title)}</span>
-                      {item.id === "bedrock" ? <span className="tag">Windows · Linux</span> : <span className="tag">Java</span>}
-                    </span>
-                    <span className="muted small">{t(item.desc)}</span>
-                    {unsupported && <span className="hint">{t("wizard.edition.bedrockUnsupported")}</span>}
-                  </button>
-                );
-              })}
+              {EDITIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`edition-card ${edition === item.id ? "selected" : ""}`}
+                  onClick={() => chooseEdition(item.id)}
+                >
+                  <span className="edition-head">
+                    <span className="type-name">{t(item.title)}</span>
+                    {item.id === "bedrock" ? <span className="tag">Windows · Linux</span> : <span className="tag">Java</span>}
+                  </span>
+                  <span className="muted small">{t(item.desc)}</span>
+                </button>
+              ))}
             </div>
 
             {isBedrock ? (

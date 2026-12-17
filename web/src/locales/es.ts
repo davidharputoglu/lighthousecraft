@@ -585,7 +585,6 @@ export const es: Record<MessageKey, string> = {
   "wizard.edition.javaDesc": "Servidores clásicos con Java: Vanilla, Paper, Fabric, mods, plugins y proxies.",
   "wizard.edition.bedrock": "Bedrock Edition",
   "wizard.edition.bedrockDesc": "Servidor oficial Bedrock para Windows y Linux. Sin Java, sin plugins ni mods de Java.",
-  "wizard.edition.bedrockUnsupported": "Bedrock Dedicated Server solo está disponible en Windows y Linux.",
   "wizard.bedrockTypeNote": "Bedrock Dedicated Server es el servidor oficial de Minecraft Bedrock. Funciona en Windows y Linux sin Java. Los jugadores de Bedrock se conectan al puerto UDP elegido (19132 por defecto). Puedes tener servidores Java y Bedrock uno al lado del otro: cada uno tiene su carpeta y sus archivos.",
   "wizard.bedrockVersionNote": "La aplicación ofrece la última versión oficial de Bedrock Dedicated Server.",
   "wizard.memoryBedrockNote": "Bedrock Dedicated Server no permite fijar un límite de RAM: usa la memoria que necesita. El plan siguiente es solo una estimación para esta máquina.",

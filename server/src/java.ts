@@ -44,9 +44,6 @@ function existingDirs(): DirPattern[] {
       path.join(process.env.LOCALAPPDATA ?? "", "Programs", "Java"),
     ];
     for (const base of bases) if (base) add(base, 1);
-  } else if (process.platform === "darwin") {
-    add("/Library/Java/JavaVirtualMachines", 3);
-    add("/opt/homebrew/opt", 2);
   } else {
     add("/usr/lib/jvm", 1);
     add("/usr/lib64/jvm", 1);
@@ -75,11 +72,6 @@ function expand(pattern: DirPattern): string[] {
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       const child = path.join(dir, entry.name);
-      // macOS bundles keep the home folder inside Contents/Home.
-      if (fs.existsSync(path.join(child, "Contents", "Home", "bin", JAVA_EXE))) {
-        out.push(path.join(child, "Contents", "Home", "bin", JAVA_EXE));
-        continue;
-      }
       if (fs.existsSync(path.join(child, "bin", JAVA_EXE))) {
         out.push(path.join(child, "bin", JAVA_EXE));
         continue;
@@ -181,9 +173,6 @@ export function installCommand(major: number) {
       command: `winget install --exact --id EclipseAdoptium.Temurin.${major}.JDK`,
     };
   }
-  if (process.platform === "darwin") {
-    return { title: "macOS (Homebrew)", command: `brew install --cask temurin@${major}` };
-  }
   return {
     title: "Fedora (terminal)",
     command: `sudo dnf install java-${major}-openjdk-headless`,
@@ -192,7 +181,7 @@ export function installCommand(major: number) {
 }
 
 function adoptiumPlatform() {
-  const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "mac" : "linux";
+  const osName = process.platform === "win32" ? "windows" : "linux";
   const arch = process.arch === "arm64" ? "aarch64" : process.arch === "ia32" ? "x32" : "x64";
   return { osName, arch };
 }

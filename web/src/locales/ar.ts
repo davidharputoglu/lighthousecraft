@@ -569,7 +569,6 @@ export const ar: Record<MessageKey, string> = {
   "wizard.edition.javaDesc": "خوادم Java التقليدية: Vanilla وPaper وFabric والتعديلات والإضافات والبروكسي.",
   "wizard.edition.bedrock": "Bedrock Edition",
   "wizard.edition.bedrockDesc": "خادم Bedrock الرسمي لنظامي Windows وLinux. بدون Java وبدون إضافات أو تعديلات Java.",
-  "wizard.edition.bedrockUnsupported": "Bedrock Dedicated Server متاح فقط على Windows وLinux.",
   "wizard.bedrockTypeNote": "Bedrock Dedicated Server هو الخادم الرسمي لـ Minecraft Bedrock. يعمل على Windows وLinux بدون Java. يتصل لاعبو Bedrock بمنفذ UDP المختار (19132 افتراضيًا). يمكنك الاحتفاظ بخوادم Java وBedrock جنبًا إلى جنب: لكل خادم مجلده وملفاته الخاصة.",
   "wizard.bedrockVersionNote": "التطبيق يقدم أحدث إصدار رسمي من Bedrock Dedicated Server.",
   "wizard.memoryBedrockNote": "لا يسمح Bedrock Dedicated Server بتحديد حد ثابت للذاكرة: يستخدم ما يحتاجه منها. الخطة أدناه مجرد تقدير لهذا الجهاز.",
