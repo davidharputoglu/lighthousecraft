@@ -33,7 +33,7 @@ export const ar: Record<MessageKey, string> = {
   "app.java": "Java: {value}",
   "app.javaNone": "لا يوجد",
   "app.language": "اللغة",
-  "app.footerBefore": "LighthouseCraft 0.2 — من إنشاء",
+  "app.footerBefore": "LighthouseCraft 0.1 — من إنشاء",
   "app.footerAuthor": "David HARPUTOGLU",
   "app.footerAfter": "، بمساعدة الذكاء الاصطناعي · رخصة AGPL-3.0.",
   "list.title": "خوادمك",
