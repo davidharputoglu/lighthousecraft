@@ -4,7 +4,7 @@
  */
 import { getVersionDetails, guessJavaMajor, listVersions } from "./versions.js";
 
-export const HTTP_UA = "LighthouseCraft/0.1.6 (self-hosted Minecraft server manager)";
+export const HTTP_UA = "LighthouseCraft/0.1.7 (self-hosted Minecraft server manager)";
 
 export type SoftwareId =
   | "vanilla"
@@ -17,19 +17,22 @@ export type SoftwareId =
   | "neoforge"
   | "velocity"
   | "waterfall"
-  | "bungeecord";
+  | "bungeecord"
+  | "bedrock";
 
 export type Software = {
   id: SoftwareId;
   name: string;
   kind: "server" | "proxy";
   description: string;
+  /** "bedrock" = Minecraft Bedrock Dedicated Server (no Java, runs on Windows and Linux). */
+  edition?: "java" | "bedrock";
   /** The software accepts Bukkit/Spigot/Paper style plugins. */
   plugins: boolean;
   /** The software loads mods. */
   mods: boolean;
-  /** "installer": an installer jar must be run once before the first start. */
-  install: "jar" | "installer";
+  /** "installer": an installer jar must be run once before the first start. "bedrock": official zip archive. */
+  install: "jar" | "installer" | "bedrock";
 };
 
 export const SOFTWARE: Software[] = [
@@ -132,6 +135,16 @@ export const SOFTWARE: Software[] = [
     mods: false,
     install: "jar",
   },
+  {
+    id: "bedrock",
+    name: "Bedrock Dedicated Server",
+    kind: "server",
+    edition: "bedrock",
+    description: "Le serveur officiel Minecraft Bedrock. Windows et Linux, sans Java.",
+    plugins: false,
+    mods: false,
+    install: "bedrock",
+  },
 ];
 
 const byId = new Map<string, Software>(SOFTWARE.map((s) => [s.id, s]));
@@ -150,6 +163,10 @@ export function isProxy(type: string): boolean {
 
 export function isInstaller(type: string): boolean {
   return getSoftware(type)?.install === "installer";
+}
+
+export function isBedrock(type: string): boolean {
+  return getSoftware(type)?.edition === "bedrock";
 }
 
 // ------------------------------------------------------------------- helpers
@@ -299,14 +316,49 @@ function neoforgeMcVersion(v: string): string | null {
 // ------------------------------------------------------------ public helpers
 
 export function javaMajorFor(type: string, version: string): number {
+  if (type === "bedrock") return 0;
   if (type === "bungeecord") return 17;
   if (type === "velocity") return /^3\./.test(version) ? 17 : 21;
   if (type === "waterfall") return Math.max(17, guessJavaMajor(version));
   return guessJavaMajor(version);
 }
 
+type BedrockLink = { downloadType?: string; downloadUrl?: string };
+
+async function bedrockLinks(): Promise<Record<string, string | undefined>> {
+  const data = await cached("bedrock:links", 10 * 60_000, () =>
+    fetchJson<{ result?: { links?: BedrockLink[] } }>(
+      "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links",
+    ),
+  );
+  const links = data.result?.links ?? [];
+  const pick = (type: string) => links.find((link) => link.downloadType === type)?.downloadUrl;
+  return {
+    windows: pick("serverBedrockWindows"),
+    linux: pick("serverBedrockLinux"),
+    previewWindows: pick("serverBedrockPreviewWindows"),
+    previewLinux: pick("serverBedrockPreviewLinux"),
+  };
+}
+
+function bedrockVersionFromUrl(url?: string): string | null {
+  const match = /bedrock-server-([0-9.]+)\.zip/.exec(url ?? "");
+  return match ? match[1] : null;
+}
+
 export async function listTypeVersions(type: SoftwareId, includeSnapshots: boolean): Promise<TypeVersion[]> {
   switch (type) {
+    case "bedrock": {
+      const links = await bedrockLinks();
+      const release = bedrockVersionFromUrl(links.windows ?? links.linux);
+      if (!release) throw new Error("La liste officielle de Bedrock est indisponible.");
+      const out: TypeVersion[] = [{ id: release, type: "release", releaseTime: "" }];
+      if (includeSnapshots) {
+        const preview = bedrockVersionFromUrl(links.previewWindows ?? links.previewLinux);
+        if (preview && preview !== release) out.push({ id: preview, type: "snapshot", releaseTime: "" });
+      }
+      return out;
+    }
     case "vanilla": {
       const data = await listVersions(includeSnapshots);
       return data.versions
@@ -379,6 +431,29 @@ export async function listTypeVersions(type: SoftwareId, includeSnapshots: boole
 
 export async function resolveDownload(type: SoftwareId, version: string): Promise<ResolvedDownload> {
   switch (type) {
+    case "bedrock": {
+      const links = await bedrockLinks();
+      const isWindows = process.platform === "win32";
+      const isLinux = process.platform === "linux";
+      const releaseUrl = isWindows ? links.windows : isLinux ? links.linux : undefined;
+      const previewUrl = isWindows ? links.previewWindows : isLinux ? links.previewLinux : undefined;
+      if (!releaseUrl && !previewUrl) {
+        throw new Error("Bedrock Dedicated Server est disponible seulement sur Windows et Linux.");
+      }
+      const releaseVersion = bedrockVersionFromUrl(releaseUrl);
+      const previewVersion = bedrockVersionFromUrl(previewUrl);
+      let url: string | undefined;
+      if (version === releaseVersion) url = releaseUrl;
+      else if (version === previewVersion) url = previewUrl;
+      if (!url) {
+        throw new Error(`La version ${version} de Bedrock n'est plus proposée au téléchargement officiel.`);
+      }
+      return {
+        url,
+        fileName: `bedrock-server-${version}.zip`,
+        softwareVersion: version,
+      };
+    }
     case "vanilla": {
       const details = await getVersionDetails(version);
       return {

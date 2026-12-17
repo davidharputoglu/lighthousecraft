@@ -10,18 +10,21 @@ import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from "n
 import type { Response } from "express";
 
 import { SERVERS_DIR } from "./paths.js";
-import { checkPort } from "./port.js";
+import { checkPort, checkPortUdp } from "./port.js";
 import { detectJava, pickJava, type JavaInstall } from "./java.js";
-import { buildProperties, type WorldSettings } from "./properties.js";
+import { buildBedrockProperties, buildProperties, type WorldSettings } from "./properties.js";
 import {
   HTTP_UA,
   getSoftware,
+  isBedrock,
   isInstaller,
   isProxy,
   isSoftwareId,
   javaMajorFor,
   resolveDownload,
+  type ResolvedDownload,
 } from "./software.js";
+import { extractZip } from "./zip.js";
 
 export type ServerStatus = "downloading" | "installing" | "stopped" | "starting" | "running" | "stopping" | "crashed";
 
@@ -164,7 +167,16 @@ function installerPath(rt: Runtime) {
   return path.join(rt.dir, "installer.jar");
 }
 
+function bedrockExePath(rt: Runtime) {
+  return path.join(rt.dir, process.platform === "win32" ? "bedrock_server.exe" : "bedrock_server");
+}
+
+function bedrockZipPath(rt: Runtime) {
+  return path.join(rt.dir, "bedrock-server.zip");
+}
+
 function hasArtifact(rt: Runtime) {
+  if (isBedrock(rt.meta.type)) return fs.existsSync(bedrockExePath(rt));
   return fs.existsSync(isInstaller(rt.meta.type) ? installerPath(rt) : jarPath(rt));
 }
 
@@ -173,7 +185,7 @@ function eulaPath(rt: Runtime) {
 }
 
 function eulaAccepted(rt: Runtime) {
-  if (isProxy(rt.meta.type)) return true;
+  if (isProxy(rt.meta.type) || isBedrock(rt.meta.type)) return true;
   try {
     return /^eula\s*=\s*true/m.test(fs.readFileSync(eulaPath(rt), "utf8"));
   } catch {
@@ -190,6 +202,7 @@ function publicView(rt: Runtime) {
     id: rt.meta.id,
     name: rt.meta.name,
     type: rt.meta.type,
+    edition: isBedrock(rt.meta.type) ? "bedrock" : "java",
     version: rt.meta.version,
     memoryMb: rt.meta.memoryMb,
     players: rt.meta.players,
@@ -240,9 +253,82 @@ export function getServer(id: string) {
 
 // ------------------------------------------------------------------ download
 
+async function downloadBedrock(rt: Runtime, details: ResolvedDownload) {
+  rt.download = { received: 0, total: details.size ?? 0, done: false, error: null };
+  rt.meta.javaMajorRequired = 0;
+  rt.meta.softwareVersion = details.softwareVersion;
+  saveMeta(rt);
+  broadcast(rt, { type: "status", status: rt.status, cause: null, download: rt.download });
+
+  const zipPath = bedrockZipPath(rt);
+  const tmp = `${zipPath}.tmp`;
+  try {
+    const res = await fetch(details.url, {
+      headers: { "User-Agent": HTTP_UA },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10 * 60_000),
+    });
+    if (!res.ok || !res.body) throw new Error(`Téléchargement refusé (${res.status}).`);
+    if (!rt.download.total) {
+      const length = Number(res.headers.get("content-length"));
+      if (Number.isFinite(length) && length > 0) rt.download.total = length;
+    }
+    const out = fs.createWriteStream(tmp);
+    for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+      const buf = Buffer.from(chunk);
+      if (!out.write(buf)) await new Promise<void>((resolve) => out.once("drain", resolve));
+      rt.download.received += buf.length;
+      if (rt.download.received % (1024 * 1024) < buf.length) {
+        broadcast(rt, { type: "download", download: rt.download });
+      }
+    }
+    await new Promise<void>((resolve) => out.end(() => resolve()));
+    fs.renameSync(tmp, zipPath);
+
+    pushLine(rt, "[lighthousecraft] Extraction de Bedrock Dedicated Server…");
+    // Keep our server.properties (generated from the wizard answers); take every other file.
+    extractZip(zipPath, rt.dir, { skip: (name) => name.toLowerCase() === "server.properties" });
+    if (process.platform !== "win32") {
+      try {
+        fs.chmodSync(bedrockExePath(rt), 0o755);
+      } catch {
+        /* chmod may fail on some filesystems */
+      }
+    }
+    fs.rmSync(zipPath, { force: true });
+    if (!fs.existsSync(bedrockExePath(rt))) {
+      throw new Error("Le fichier de lancement de Bedrock est absent après extraction.");
+    }
+    rt.download.done = true;
+    rt.download.received = rt.download.total || rt.download.received;
+    rt.meta.installed = true;
+    saveMeta(rt);
+    const sizeMb = Math.max(1, Math.round((rt.download.total || rt.download.received) / 1048576));
+    pushLine(rt, `[lighthousecraft] Bedrock Dedicated Server ${rt.meta.version} téléchargé et installé (${sizeMb} Mo).`);
+    if (rt.status === "downloading") setStatus(rt, "stopped");
+    else setStatus(rt, rt.status);
+    broadcast(rt, { type: "download", download: rt.download });
+  } catch (err) {
+    fs.rmSync(tmp, { force: true });
+    fs.rmSync(zipPath, { force: true });
+    const message = err instanceof Error ? err.message : "Téléchargement impossible.";
+    if (rt.download) {
+      rt.download.error = message;
+      rt.download.done = false;
+    }
+    pushLine(rt, `[lighthousecraft] Erreur : ${message}`);
+    broadcast(rt, { type: "download", download: rt.download });
+    throw err;
+  }
+}
+
 async function downloadServer(rt: Runtime) {
   const sw = getSoftware(rt.meta.type);
   const details = await resolveDownload(rt.meta.type as Parameters<typeof resolveDownload>[0], rt.meta.version);
+  if (isBedrock(rt.meta.type)) {
+    await downloadBedrock(rt, details);
+    return;
+  }
   rt.download = { received: 0, total: details.size ?? 0, done: false, error: null };
   rt.meta.javaMajorRequired = javaMajorFor(rt.meta.type, rt.meta.version);
   rt.meta.softwareVersion = details.softwareVersion;
@@ -329,9 +415,10 @@ export async function createServer(input: Partial<ServerConfig>) {
     throw new HttpError(400, "La mémoire doit être d'au moins 512 Mo.");
   }
 
+  const bedrock = isBedrock(type);
   const totalRamMb = Math.floor(os.totalmem() / 1048576);
   const warnings: string[] = [];
-  if (memoryMb > totalRamMb * 0.8) {
+  if (!bedrock && memoryMb > totalRamMb * 0.8) {
     warnings.push(
       `La mémoire demandée (${(memoryMb / 1024).toFixed(1)} Go) dépasse la RAM de la machine (${(totalRamMb / 1024).toFixed(1)} Go). Le serveur risque de planter.`,
     );
@@ -372,15 +459,22 @@ export async function createServer(input: Partial<ServerConfig>) {
 
   const dir = serverDir(id);
   fs.mkdirSync(dir, { recursive: true });
-  if (!proxy) fs.writeFileSync(path.join(dir, "server.properties"), buildProperties({ name, port, world }));
+  if (bedrock) {
+    fs.writeFileSync(
+      path.join(dir, "server.properties"),
+      buildBedrockProperties({ name, port, world, players: config.players }),
+    );
+  } else if (!proxy) {
+    fs.writeFileSync(path.join(dir, "server.properties"), buildProperties({ name, port, world }));
+  }
 
   const meta: ServerMeta = {
     ...config,
     id,
     createdAt: new Date().toISOString(),
-    javaMajorRequired: javaMajorFor(type, version),
+    javaMajorRequired: bedrock ? 0 : javaMajorFor(type, version),
     javaPath: null,
-    eulaAccepted: proxy,
+    eulaAccepted: proxy || bedrock,
     softwareVersion: null,
     installed: !isInstaller(type),
   };
@@ -463,8 +557,10 @@ function readPropertiesFile(rt: Runtime): { key: string; value: string }[] {
 export function getSettings(id: string) {
   const rt = get(id);
   const proxy = isProxy(rt.meta.type);
+  const bedrock = isBedrock(rt.meta.type);
   return {
     proxy,
+    bedrock,
     eulaAccepted: rt.meta.eulaAccepted || eulaAccepted(rt),
     started: rt.proc !== null,
     memoryMb: rt.meta.memoryMb,
@@ -492,6 +588,7 @@ function writeEula(rt: Runtime, accept: boolean) {
 export function saveSettings(id: string, input: unknown) {
   const rt = get(id);
   const proxy = isProxy(rt.meta.type);
+  const bedrock = isBedrock(rt.meta.type);
   if (rt.proc) throw new HttpError(409, "Arrêtez le serveur avant de modifier ses paramètres.");
   const body = (input ?? {}) as Record<string, unknown>;
 
@@ -572,8 +669,8 @@ export function saveSettings(id: string, input: unknown) {
     if (gamemode) rt.meta.world.gamemode = gamemode;
   }
 
-  // Minecraft EULA
-  if (!proxy && body.eulaAccepted !== undefined) {
+  // Minecraft EULA (Java only; Bedrock Dedicated Server has no eula.txt)
+  if (!proxy && !bedrock && body.eulaAccepted !== undefined) {
     if (typeof body.eulaAccepted !== "boolean") throw new HttpError(400, "Valeur EULA invalide.");
     writeEula(rt, body.eulaAccepted);
   }
@@ -655,6 +752,12 @@ function assertPlayersEditable(rt: Runtime) {
   if (isProxy(rt.meta.type)) {
     throw new HttpError(400, "Les proxys n'utilisent pas la liste blanche ni les opérateurs Minecraft.");
   }
+  if (isBedrock(rt.meta.type)) {
+    throw new HttpError(
+      400,
+      "Bedrock n'utilise pas la liste blanche ni les opérateurs de Java. Gérez-les dans le jeu ou dans allowlist.json et permissions.json.",
+    );
+  }
   if (rt.proc) throw new HttpError(409, "Arrêtez le serveur avant de modifier les joueurs autorisés.");
 }
 
@@ -662,19 +765,26 @@ function assertPlayersEditable(rt: Runtime) {
 export function getPlayers(id: string) {
   const rt = get(id);
   const proxy = isProxy(rt.meta.type);
+  const bedrock = isBedrock(rt.meta.type);
   const props = new Map(readPropertiesFile(rt).map((entry) => [entry.key, entry.value]));
-  const whitelistEnabled = (props.get("white-list") ?? "false").trim().toLowerCase() === "true";
-  const whitelist = readJsonArray(path.join(rt.dir, "whitelist.json"))
-    .map((entry) => ({ uuid: String(entry.uuid ?? ""), name: String(entry.name ?? "") }))
-    .filter((entry) => entry.name);
-  const ops = readJsonArray(path.join(rt.dir, "ops.json"))
-    .map((entry) => ({
-      uuid: String(entry.uuid ?? ""),
-      name: String(entry.name ?? ""),
-      level: Number(entry.level ?? 4),
-      bypassesPlayerLimit: Boolean(entry.bypassesPlayerLimit),
-    }))
-    .filter((entry) => entry.name);
+  const whitelistEnabled = bedrock
+    ? (props.get("allow-list") ?? "false").trim().toLowerCase() === "true"
+    : (props.get("white-list") ?? "false").trim().toLowerCase() === "true";
+  const whitelist = bedrock
+    ? []
+    : readJsonArray(path.join(rt.dir, "whitelist.json"))
+        .map((entry) => ({ uuid: String(entry.uuid ?? ""), name: String(entry.name ?? "") }))
+        .filter((entry) => entry.name);
+  const ops = bedrock
+    ? []
+    : readJsonArray(path.join(rt.dir, "ops.json"))
+        .map((entry) => ({
+          uuid: String(entry.uuid ?? ""),
+          name: String(entry.name ?? ""),
+          level: Number(entry.level ?? 4),
+          bypassesPlayerLimit: Boolean(entry.bypassesPlayerLimit),
+        }))
+        .filter((entry) => entry.name);
 
   const addresses: { label: string; address: string }[] = [{ label: "Cette machine", address: `127.0.0.1:${rt.meta.port}` }];
   if (!proxy) {
@@ -689,6 +799,7 @@ export function getPlayers(id: string) {
 
   return {
     proxy,
+    bedrock,
     started: rt.proc !== null,
     onlineMode: onlineModeOf(rt),
     whitelistEnabled,
@@ -790,8 +901,12 @@ const CRASH_CAUSES: { pattern: RegExp; cause: string }[] = [
     cause: "Les arguments Java avancés ne sont pas valides pour ce Java.",
   },
   {
-    pattern: /Permission denied|java\.io\.FileNotFoundException|Read-only file system/i,
+    pattern: /Permission denied|java\.io\.FileNotFoundException|Read-only file system|EACCES/i,
     cause: "Le dossier du serveur n'est pas accessible en écriture.",
+  },
+  {
+    pattern: /VCRUNTIME\d+\.dll|MSVCP\d+\.dll/i,
+    cause: "Il manque le paquet Visual C++ Redistributable pour lancer Bedrock Dedicated Server.",
   },
 ];
 
@@ -814,9 +929,11 @@ function attachOutput(rt: Runtime, proc: ChildProcess) {
       if (!line) continue;
       pushLine(rt, line);
       if (rt.ready) continue;
-      const done = isProxy(rt.meta.type)
-        ? /Done \([0-9.]+s\)!|Listening on/i.test(line)
-        : /Done \([0-9.]+s\)!/.test(line);
+      const done = isBedrock(rt.meta.type)
+        ? /Server started\.?/i.test(line)
+        : isProxy(rt.meta.type)
+          ? /Done \([0-9.]+s\)!|Listening on/i.test(line)
+          : /Done \([0-9.]+s\)!/.test(line);
       if (done) {
         rt.ready = true;
         if (rt.status === "starting") setStatus(rt, "running", null);
@@ -930,8 +1047,25 @@ function writeJvmArgs(rt: Runtime) {
 
 type Launch = { command: string; args: string[] };
 
-function buildLaunch(rt: Runtime, java: JavaInstall): Launch {
+function bedrockEnv(rt: Runtime): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  if (process.platform !== "win32") {
+    // The Bedrock server looks for its shared libraries in the current folder.
+    env.LD_LIBRARY_PATH = `${rt.dir}${path.delimiter}${env.LD_LIBRARY_PATH ?? ""}`;
+  }
+  return env;
+}
+
+function buildLaunch(rt: Runtime, java: JavaInstall | null): Launch {
   const type = rt.meta.type;
+  if (isBedrock(type)) {
+    const exe = bedrockExePath(rt);
+    if (!fs.existsSync(exe)) {
+      throw new HttpError(409, "Le fichier de lancement de Bedrock est absent. Recréez le serveur.");
+    }
+    return { command: exe, args: [] };
+  }
+  if (!java) throw new HttpError(500, "Java est introuvable.");
   const mem = memoryArgs(rt);
 
   if (type === "forge" || type === "neoforge") {
@@ -966,41 +1100,44 @@ export async function startServer(id: string, options: { javaPath?: string } = {
   if (!sw) throw new HttpError(400, "Type de serveur inconnu.");
   if (!hasArtifact(rt)) throw new HttpError(409, "Le fichier du serveur est encore en téléchargement.");
   const proxy = sw.kind === "proxy";
-  if (!proxy && !eulaAccepted(rt)) {
+  const bedrock = isBedrock(rt.meta.type);
+  if (!proxy && !bedrock && !eulaAccepted(rt)) {
     throw new HttpError(409, "Vous devez accepter l'EULA de Minecraft avant de démarrer le serveur.");
   }
 
-  const portState = await checkPort(rt.meta.port);
+  const portState = bedrock ? await checkPortUdp(rt.meta.port) : await checkPort(rt.meta.port);
   if (!portState.free) throw new HttpError(409, portState.message);
 
   const required = rt.meta.javaMajorRequired;
   let java: JavaInstall | null = null;
-  if (options.javaPath) {
-    const installs = detectJava();
-    java = installs.find((j) => j.path === options.javaPath) ?? null;
-    if (!java) throw new HttpError(400, "Ce Java n'est plus disponible sur la machine.");
-  } else if (rt.meta.javaPath) {
-    const installs = detectJava(true);
-    java = installs.find((j) => j.path === rt.meta.javaPath) ?? null;
-  }
-  if (!java) java = pickJava(detectJava(true), required);
+  if (!bedrock) {
+    if (options.javaPath) {
+      const installs = detectJava();
+      java = installs.find((j) => j.path === options.javaPath) ?? null;
+      if (!java) throw new HttpError(400, "Ce Java n'est plus disponible sur la machine.");
+    } else if (rt.meta.javaPath) {
+      const installs = detectJava(true);
+      java = installs.find((j) => j.path === rt.meta.javaPath) ?? null;
+    }
+    if (!java) java = pickJava(detectJava(true), required);
 
-  if (!java) {
-    const installs = detectJava(true);
-    throw new HttpError(409, `Java ${required} est nécessaire pour ${sw.name} ${rt.meta.version}.`, {
-      needJava: required,
-      installs,
-    });
-  }
-  if (java.major < required) {
-    throw new HttpError(409, `Java ${required} est nécessaire, mais ce Java est plus ancien.`, {
-      needJava: required,
-      installs: detectJava(),
-    });
-  }
+    if (!java) {
+      const installs = detectJava(true);
+      throw new HttpError(409, `Java ${required} est nécessaire pour ${sw.name} ${rt.meta.version}.`, {
+        needJava: required,
+        installs,
+      });
+    }
+    if (java.major < required) {
+      throw new HttpError(409, `Java ${required} est nécessaire, mais ce Java est plus ancien.`, {
+        needJava: required,
+        installs: detectJava(),
+      });
+    }
 
-  rt.meta.javaPath = java.path;
-  saveMeta(rt);
+    rt.meta.javaPath = java.path;
+    saveMeta(rt);
+  }
 
   rt.lines = [];
   rt.cause = null;
@@ -1008,7 +1145,7 @@ export async function startServer(id: string, options: { javaPath?: string } = {
   rt.exitCode = null;
   rt.startedAt = Date.now();
 
-  if (isInstaller(rt.meta.type) && !rt.meta.installed) {
+  if (!bedrock && isInstaller(rt.meta.type) && !rt.meta.installed && java) {
     await runInstaller(rt, java);
     if (rt.status === "stopping") {
       setStatus(rt, "stopped", null);
@@ -1018,20 +1155,26 @@ export async function startServer(id: string, options: { javaPath?: string } = {
 
   const launch = buildLaunch(rt, java);
   setStatus(rt, "starting");
-  pushLine(rt, `[lighthousecraft] Java ${java.version} (${java.path})`);
+  if (bedrock) {
+    pushLine(rt, `[lighthousecraft] Bedrock Dedicated Server ${rt.meta.version}`);
+  } else if (java) {
+    pushLine(rt, `[lighthousecraft] Java ${java.version} (${java.path})`);
+  }
   pushLine(rt, `[lighthousecraft] Commande : "${launch.command}" ${launch.args.join(" ")}`);
 
   const proc = spawn(launch.command, launch.args, {
     cwd: rt.dir,
     windowsHide: true,
-    env: javaEnv(java),
+    env: bedrock ? bedrockEnv(rt) : javaEnv(java as JavaInstall),
   });
   rt.proc = proc;
   attachOutput(rt, proc);
 
   proc.on("error", (err) => {
-    pushLine(rt, `[lighthousecraft] Impossible de lancer Java : ${err.message}`);
-    rt.cause = "Java n'a pas pu démarrer. Vérifiez le chemin de Java.";
+    pushLine(rt, `[lighthousecraft] Impossible de lancer ${bedrock ? "Bedrock Dedicated Server" : "Java"} : ${err.message}`);
+    rt.cause = bedrock
+      ? "Bedrock Dedicated Server n'a pas pu démarrer. Vérifiez le paquet Visual C++ Redistributable (Windows) et les droits du dossier."
+      : "Java n'a pas pu démarrer. Vérifiez le chemin de Java.";
     rt.proc = null;
     setStatus(rt, "crashed", rt.cause);
   });

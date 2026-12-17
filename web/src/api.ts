@@ -59,6 +59,7 @@ const TYPE_LABELS: Record<string, string> = {
   velocity: "Velocity",
   waterfall: "Waterfall",
   bungeecord: "BungeeCord",
+  bedrock: "Bedrock Dedicated Server",
 };
 
 export function typeLabel(type: string): string {

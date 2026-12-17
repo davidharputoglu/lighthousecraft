@@ -17,7 +17,15 @@ const TYPES = [
   { id: "velocity", label: "Velocity", tag: "wizard.tag.proxy" },
   { id: "waterfall", label: "Waterfall", tag: "wizard.tag.proxy" },
   { id: "bungeecord", label: "BungeeCord", tag: "wizard.tag.proxy" },
+  { id: "bedrock", label: "Bedrock Dedicated Server", tag: "wizard.tag.bedrock" },
 ] as const;
+
+const JAVA_TYPES = TYPES.filter((item) => item.id !== "bedrock");
+const EDITIONS = [
+  { id: "java", title: "wizard.edition.java", desc: "wizard.edition.javaDesc" },
+  { id: "bedrock", title: "wizard.edition.bedrock", desc: "wizard.edition.bedrockDesc" },
+] as const;
+const BEDROCK_PORT = 19132;
 
 const PROXY_TYPES = new Set(["velocity", "waterfall", "bungeecord"]);
 const INSTALLER_TYPES = new Set(["quilt", "forge", "neoforge"]);
@@ -25,6 +33,7 @@ const INSTALLER_TYPES = new Set(["quilt", "forge", "neoforge"]);
 const WORLD_TYPES = ["normal", "flat", "large_biomes", "amplified"] as const;
 const DIFFICULTIES = ["peaceful", "easy", "normal", "hard"] as const;
 const GAMEMODES = ["survival", "creative", "adventure", "spectator"] as const;
+const BEDROCK_GAMEMODES = GAMEMODES.filter((mode) => mode !== "spectator");
 
 const ACCESS = [
   { id: "vpn", key: "vpn" },
@@ -45,6 +54,7 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
   const { lang, t } = useI18n();
   const gb = (mb: number) => formatGb(mb, lang, t("common.gb"));
   const [step, setStep] = useState(0);
+  const [edition, setEdition] = useState<"java" | "bedrock">("java");
   const [type, setType] = useState("vanilla");
   const [version, setVersion] = useState("");
   const [versions, setVersions] = useState<VersionEntry[]>([]);
@@ -74,6 +84,7 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
   const [warnings, setWarnings] = useState<string[]>([]);
 
   const isProxy = PROXY_TYPES.has(type);
+  const isBedrock = edition === "bedrock";
   const needsInstaller = INSTALLER_TYPES.has(type);
   const typeInfo = TYPES.find((item) => item.id === type) ?? TYPES[0];
 
@@ -90,6 +101,13 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
     setJavaInstall(null);
     setPortCheck(null);
     setPort(PROXY_TYPES.has(next) ? 25577 : defaultServerPort);
+  }
+
+  function chooseEdition(next: "java" | "bedrock") {
+    if (next === edition) return;
+    setEdition(next);
+    chooseType(next === "bedrock" ? "bedrock" : "vanilla");
+    setPort(next === "bedrock" ? BEDROCK_PORT : defaultServerPort);
   }
 
   // Version list from the source of the selected software.
@@ -113,9 +131,13 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
     };
   }, [type, showSnapshots, t]);
 
-  // Java needed by the selected software + version.
+  // Java needed by the selected software + version (never for Bedrock).
   useEffect(() => {
-    if (!version) return;
+    if (!version || type === "bedrock") {
+      setJavaRequired(null);
+      setJavaInstall(null);
+      return;
+    }
     let alive = true;
     api<{ javaMajor: number; install: JavaInstall | null }>(
       `/versions/${encodeURIComponent(version)}/java?type=${encodeURIComponent(type)}`,
@@ -136,6 +158,10 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
   }, [type, version]);
 
   useEffect(() => {
+    if (isBedrock) {
+      setWarnings([]);
+      return;
+    }
     let alive = true;
     api<{ memoryMb: number; warnings: string[] }>("/advice", {
       method: "POST",
@@ -150,19 +176,22 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
     return () => {
       alive = false;
     };
-  }, [players]);
+  }, [players, isBedrock]);
 
   // Port check when the user reaches the network step or edits the port.
   useEffect(() => {
     if (step !== 4) return;
     setPortCheck(null);
     const timer = setTimeout(() => {
-      api<PortCheck>("/port/check", { method: "POST", body: JSON.stringify({ port }) })
+      api<PortCheck>("/port/check", {
+        method: "POST",
+        body: JSON.stringify({ port, protocol: isBedrock ? "udp" : "tcp" }),
+      })
         .then(setPortCheck)
         .catch(() => setPortCheck({ port, free: false, message: "Vérification impossible." }));
     }, 350);
     return () => clearTimeout(timer);
-  }, [port, step]);
+  }, [port, step, isBedrock]);
 
   const suggestedName = `${typeInfo.label} ${version}`.trim();
   const finalName = name.trim() || suggestedName;
@@ -173,7 +202,7 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
       : step === 1
         ? Boolean(version)
         : step === 2
-          ? memoryMb >= 512
+          ? isBedrock || memoryMb >= 512
           : step === 3
             ? isProxy || worldName.trim().length > 0
             : portCheck?.free === true;
@@ -239,23 +268,56 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
       <div className="card wizard-card">
         {step === 0 && (
           <section>
-            <h2 className="section-title">{t("wizard.typesTitle")}</h2>
-            <p className="muted">{t("wizard.typesSubtitle")}</p>
-            <div className="type-grid">
-              {TYPES.map((item) => (
-                <button
-                  key={item.id}
-                  className={`type-card ${type === item.id ? "selected" : ""}`}
-                  onClick={() => chooseType(item.id)}
-                >
-                  <div className="type-head">
-                    <span className="type-name">{item.label}</span>
-                    {item.tag && <span className="tag">{t(item.tag)}</span>}
-                  </div>
-                  <span className="muted small">{t(`wizard.type.${item.id}` as "wizard.type.vanilla")}</span>
-                </button>
-              ))}
+            <h2 className="section-title">{t("wizard.editionLabel")}</h2>
+            <p className="muted">{t("wizard.editionSubtitle")}</p>
+            <div className="edition-grid">
+              {EDITIONS.map((item) => {
+                const unsupported = item.id === "bedrock" && system?.platform === "macOS";
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`edition-card ${edition === item.id ? "selected" : ""}`}
+                    disabled={unsupported}
+                    onClick={() => chooseEdition(item.id)}
+                  >
+                    <span className="edition-head">
+                      <span className="type-name">{t(item.title)}</span>
+                      {item.id === "bedrock" ? <span className="tag">Windows · Linux</span> : <span className="tag">Java</span>}
+                    </span>
+                    <span className="muted small">{t(item.desc)}</span>
+                    {unsupported && <span className="hint">{t("wizard.edition.bedrockUnsupported")}</span>}
+                  </button>
+                );
+              })}
             </div>
+
+            {isBedrock ? (
+              <div className="info-box bedrock-note">
+                <strong>Bedrock Dedicated Server</strong>
+                <p>{t("wizard.bedrockTypeNote")}</p>
+              </div>
+            ) : (
+              <>
+                <h2 className="section-title wizard-types-title">{t("wizard.typesTitle")}</h2>
+                <p className="muted">{t("wizard.typesSubtitle")}</p>
+                <div className="type-grid">
+                  {JAVA_TYPES.map((item) => (
+                    <button
+                      key={item.id}
+                      className={`type-card ${type === item.id ? "selected" : ""}`}
+                      onClick={() => chooseType(item.id)}
+                    >
+                      <div className="type-head">
+                        <span className="type-name">{item.label}</span>
+                        {item.tag && <span className="tag">{t(item.tag)}</span>}
+                      </div>
+                      <span className="muted small">{t(`wizard.type.${item.id}` as "wizard.type.vanilla")}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </section>
         )}
 
@@ -289,22 +351,25 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
               <span>{t("wizard.showSnapshots")}</span>
             </label>
 
-            <div className="info-box">
-              <strong>{t("wizard.javaNeeded")}</strong>{" "}
-              {javaRequired
-                ? t("wizard.javaVersion", { major: javaRequired })
-                : version
-                  ? t("wizard.javaChecking")
-                  : t("wizard.javaChoose")}
-              {javaInstall ? (
-                <span className="ok-text">
-                  {" "}
-                  — {t("wizard.javaInstalled", { vendor: javaInstall.vendor, version: javaInstall.version })}
-                </span>
-              ) : javaRequired ? (
-                <span className="warn-text"> — {t("wizard.javaMissing")}</span>
-              ) : null}
-            </div>
+            {!isBedrock && (
+              <div className="info-box">
+                <strong>{t("wizard.javaNeeded")}</strong>{" "}
+                {javaRequired
+                  ? t("wizard.javaVersion", { major: javaRequired })
+                  : version
+                    ? t("wizard.javaChecking")
+                    : t("wizard.javaChoose")}
+                {javaInstall ? (
+                  <span className="ok-text">
+                    {" "}
+                    — {t("wizard.javaInstalled", { vendor: javaInstall.vendor, version: javaInstall.version })}
+                  </span>
+                ) : javaRequired ? (
+                  <span className="warn-text"> — {t("wizard.javaMissing")}</span>
+                ) : null}
+              </div>
+            )}
+            {isBedrock && <div className="info-box">{t("wizard.bedrockVersionNote")}</div>}
 
             {needsInstaller && (
               <div className="info-box">{t("wizard.installerNote", { name: typeInfo.label })}</div>
@@ -317,71 +382,91 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
             <h2 className="section-title">{t("wizard.resourcesTitle")}</h2>
             <p className="muted">{t("wizard.resourcesSubtitle")}</p>
 
-            <label className="field">
-              <span className="label">
-                {t("wizard.memory", { size: gb(memoryMb) })}
-              </span>
-              <input
-                type="range"
-                min={Math.min(512, maxMemoryMb)}
-                max={maxMemoryMb}
-                step={512}
-                value={Math.min(Math.max(memoryMb, 512), maxMemoryMb)}
-                onChange={(event) => setMemoryMb(Number(event.target.value))}
-              />
-              <span className="hint">
-                {t("wizard.memoryHint", {
-                  recommended: gb(system?.recommendedMemoryMb ?? 2048),
-                  total: system ? gb(system.totalRamMb) : "?",
-                  cores: system?.cores ?? "?",
-                })}
-              </span>
-            </label>
+            {isBedrock ? (
+              <>
+                <div className="info-box">{t("wizard.memoryBedrockNote")}</div>
+                <label className="field">
+                  <span className="label">{t("wizard.players")}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={players}
+                    onChange={(event) => setPlayers(Math.max(1, Number(event.target.value)))}
+                  />
+                  <span className="hint">{t("wizard.playersHintBedrock")}</span>
+                </label>
+                <RamPlan system={system} memoryMb={memoryMb} />
+              </>
+            ) : (
+              <>
+                <label className="field">
+                  <span className="label">
+                    {t("wizard.memory", { size: gb(memoryMb) })}
+                  </span>
+                  <input
+                    type="range"
+                    min={Math.min(512, maxMemoryMb)}
+                    max={maxMemoryMb}
+                    step={512}
+                    value={Math.min(Math.max(memoryMb, 512), maxMemoryMb)}
+                    onChange={(event) => setMemoryMb(Number(event.target.value))}
+                  />
+                  <span className="hint">
+                    {t("wizard.memoryHint", {
+                      recommended: gb(system?.recommendedMemoryMb ?? 2048),
+                      total: system ? gb(system.totalRamMb) : "?",
+                      cores: system?.cores ?? "?",
+                    })}
+                  </span>
+                </label>
 
-            <RamPlan system={system} memoryMb={memoryMb} onPick={(mb) => setMemoryMb(mb)} />
+                <RamPlan system={system} memoryMb={memoryMb} onPick={(mb) => setMemoryMb(mb)} />
 
-            <label className="field">
-              <span className="label">{t("wizard.players")}</span>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={players}
-                onChange={(event) => setPlayers(Math.max(1, Number(event.target.value)))}
-              />
-              <span className="hint">{t("wizard.playersHint")}</span>
-            </label>
+                <label className="field">
+                  <span className="label">{t("wizard.players")}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={200}
+                    value={players}
+                    onChange={(event) => setPlayers(Math.max(1, Number(event.target.value)))}
+                  />
+                  <span className="hint">{t("wizard.playersHint")}</span>
+                </label>
 
-            <label className="field">
-              <span className="label">{t("wizard.cpus")}</span>
-              <select value={cpus} onChange={(event) => setCpus(Number(event.target.value))}>
-                <option value={0}>{t("wizard.cpusAuto", { count: system?.cores ?? "?" })}</option>
-                {Array.from({ length: Math.min(system?.cores ?? 4, 32) }, (_, index) => index + 1).map((count) => (
-                  <option key={count} value={count}>
-                    {t("common.coresOption", { count })}
-                  </option>
-                ))}
-              </select>
-              <span className="hint">{t("wizard.cpusHint")}</span>
-            </label>
+                <label className="field">
+                  <span className="label">{t("wizard.cpus")}</span>
+                  <select value={cpus} onChange={(event) => setCpus(Number(event.target.value))}>
+                    <option value={0}>{t("wizard.cpusAuto", { count: system?.cores ?? "?" })}</option>
+                    {Array.from({ length: Math.min(system?.cores ?? 4, 32) }, (_, index) => index + 1).map((count) => (
+                      <option key={count} value={count}>
+                        {t("common.coresOption", { count })}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="hint">{t("wizard.cpusHint")}</span>
+                </label>
 
-            {memoryMb > (system?.totalRamMb ?? 0) * 0.8 && (
-              <div className="alert alert-warn">{t("wizard.memoryWarning")}</div>
+                {memoryMb > (system?.totalRamMb ?? 0) * 0.8 && (
+                  <div className="alert alert-warn">{t("wizard.memoryWarning")}</div>
+                )}
+
+                <details className="advanced">
+                  <summary>{t("wizard.advancedArgs")}</summary>
+                  <label className="field">
+                    <span className="label">{t("wizard.extraArgs")}</span>
+                    <input
+                      type="text"
+                      placeholder="-XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+                      value={jvmArgs}
+                      onChange={(event) => setJvmArgs(event.target.value)}
+                    />
+                    <span className="hint">{t("wizard.extraArgsHint")}</span>
+                  </label>
+                </details>
+              </>
             )}
-
-            <details className="advanced">
-              <summary>{t("wizard.advancedArgs")}</summary>
-              <label className="field">
-                <span className="label">{t("wizard.extraArgs")}</span>
-                <input
-                  type="text"
-                  placeholder="-XX:+UseG1GC -XX:MaxGCPauseMillis=200"
-                  value={jvmArgs}
-                  onChange={(event) => setJvmArgs(event.target.value)}
-                />
-                <span className="hint">{t("wizard.extraArgsHint")}</span>
-              </label>
-            </details>
 
             {warnings.map((warning) => (
               <div key={warning} className="alert alert-warn">
@@ -421,16 +506,18 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
                   </label>
                 </div>
                 <div className="form-row">
-                  <label className="field">
-                    <span className="label">{t("wizard.worldType")}</span>
-                    <select value={worldType} onChange={(event) => setWorldType(event.target.value)}>
-                      {WORLD_TYPES.map((item) => (
-                        <option key={item} value={item}>
-                          {t(`wizard.world.${item}` as "wizard.world.normal")}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  {!isBedrock && (
+                    <label className="field">
+                      <span className="label">{t("wizard.worldType")}</span>
+                      <select value={worldType} onChange={(event) => setWorldType(event.target.value)}>
+                        {WORLD_TYPES.map((item) => (
+                          <option key={item} value={item}>
+                            {t(`wizard.world.${item}` as "wizard.world.normal")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <label className="field">
                     <span className="label">{t("wizard.difficulty")}</span>
                     <select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
@@ -444,7 +531,7 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
                   <label className="field">
                     <span className="label">{t("wizard.gamemode")}</span>
                     <select value={gamemode} onChange={(event) => setGamemode(event.target.value)}>
-                      {GAMEMODES.map((item) => (
+                      {(isBedrock ? BEDROCK_GAMEMODES : GAMEMODES).map((item) => (
                         <option key={item} value={item}>
                           {t(`wizard.mode.${item}` as "wizard.mode.survival")}
                         </option>
@@ -464,7 +551,9 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
               <label className="field">
                 <span className="label">{t("wizard.port")}</span>
                 <input type="number" min={1} max={65535} value={port} onChange={(event) => setPort(Number(event.target.value))} />
-                <span className="hint">{isProxy ? t("wizard.portHintProxy") : t("wizard.portHint")}</span>
+                <span className="hint">
+                  {isBedrock ? t("wizard.portHintBedrock") : isProxy ? t("wizard.portHintProxy") : t("wizard.portHint")}
+                </span>
               </label>
               <div className="field">
                 <span className="label">{t("wizard.portState")}</span>
@@ -502,6 +591,10 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
                   <dd>{finalName}</dd>
                 </div>
                 <div>
+                  <dt>{t("wizard.summary.edition")}</dt>
+                  <dd>{t(isBedrock ? "wizard.edition.bedrock" : "wizard.edition.java")}</dd>
+                </div>
+                <div>
                   <dt>{t("wizard.summary.type")}</dt>
                   <dd>
                     {typeInfo.label}
@@ -512,10 +605,12 @@ export function Wizard({ system, defaultServerPort, onCancel, onCreated }: Props
                   <dt>{t("wizard.summary.version")}</dt>
                   <dd>{version}</dd>
                 </div>
-                <div>
-                  <dt>{t("wizard.summary.memory")}</dt>
-                  <dd>{gb(memoryMb)}</dd>
-                </div>
+                {!isBedrock && (
+                  <div>
+                    <dt>{t("wizard.summary.memory")}</dt>
+                    <dd>{gb(memoryMb)}</dd>
+                  </div>
+                )}
                 {!isProxy && (
                   <div>
                     <dt>{t("wizard.summary.world")}</dt>

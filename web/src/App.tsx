@@ -144,10 +144,11 @@ export default function App() {
                       <span className={`pill pill-${server.status}`}>{statusLabel(server.status, t)}</span>
                     </div>
                     <div className="server-meta">
+                      <span className="tag">{server.edition === "bedrock" ? "Bedrock" : "Java"}</span>
                       <span>{typeLabel(server.type)}</span>
                       <span>{server.version}</span>
                       <span>port {server.port}</span>
-                      <span>{formatGb(server.memoryMb, lang, t("common.gb"))}</span>
+                      {server.edition !== "bedrock" && <span>{formatGb(server.memoryMb, lang, t("common.gb"))}</span>}
                     </div>
                     {server.status === "downloading" && server.download && (
                       <div className="progress">

@@ -6,7 +6,7 @@ import { WEB_DIST } from "./paths.js";
 import { buildMemoryPlan, getSystemInfo, recommendMemory } from "./system.js";
 import { detectJava, installPortableJava, installCommand, pickJava } from "./java.js";
 import { getVersionDetails, guessJavaMajor } from "./versions.js";
-import { checkPort } from "./port.js";
+import { checkPort, checkPortUdp } from "./port.js";
 import * as servers from "./servers.js";
 import { SOFTWARE, isSoftwareId, javaMajorFor, listTypeVersions } from "./software.js";
 import * as plugins from "./plugins.js";
@@ -116,6 +116,10 @@ app.get("/api/versions/:id/java", async (req, res, next) => {
       return;
     }
     const version = req.params.id;
+    if (type === "bedrock") {
+      res.json({ version, type, javaMajor: 0, available: true, install: null, installs: [] });
+      return;
+    }
     const javaMajor =
       type === "vanilla" ? (await getVersionDetails(version)).javaMajor : javaMajorFor(type, version);
     const installs = detectJava(true);
@@ -151,7 +155,8 @@ app.post("/api/port/check", async (req, res, next) => {
       res.status(400).json({ error: "Port invalide." });
       return;
     }
-    res.json(await checkPort(port));
+    const protocol = req.body?.protocol === "udp" ? "udp" : "tcp";
+    res.json(protocol === "udp" ? await checkPortUdp(port) : await checkPort(port));
   } catch (err) {
     next(err);
   }
@@ -301,7 +306,7 @@ app.get("/api/servers/:id/logs", (req, res, next) => {
   }
 });
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.6", javaFallback: guessJavaMajor("1.21") }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.7", javaFallback: guessJavaMajor("1.21") }));
 
 // Production: serve the built React app.
 if (fs.existsSync(WEB_DIST)) {

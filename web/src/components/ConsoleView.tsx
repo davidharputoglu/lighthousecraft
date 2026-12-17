@@ -145,13 +145,19 @@ export function ConsoleView({ id, onBack, onJavaChanged }: Props) {
           <h1>{server?.name ?? t("console.server")}</h1>
           {server && (
             <p className="muted">
-              {t("console.meta", {
-                type: typeLabel(server.type),
-                version: server.version,
-                port: server.port,
-                memory: gb(server.memoryMb),
-                java: server.javaMajorRequired,
-              })}
+              {server.edition === "bedrock"
+                ? t("console.metaBedrock", {
+                    type: typeLabel(server.type),
+                    version: server.version,
+                    port: server.port,
+                  })
+                : t("console.meta", {
+                    type: typeLabel(server.type),
+                    version: server.version,
+                    port: server.port,
+                    memory: gb(server.memoryMb),
+                    java: server.javaMajorRequired,
+                  })}
             </p>
           )}
         </div>

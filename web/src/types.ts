@@ -40,6 +40,7 @@ export type Server = {
   id: string;
   name: string;
   type: string;
+  edition: "java" | "bedrock";
   version: string;
   memoryMb: number;
   players: number;
@@ -91,6 +92,7 @@ export type SettingProperty = { key: string; value: string };
 
 export type ServerSettingsData = {
   proxy: boolean;
+  bedrock: boolean;
   eulaAccepted: boolean;
   started: boolean;
   memoryMb: number;
@@ -105,6 +107,7 @@ export type OpEntry = PlayerEntry & { level: number; bypassesPlayerLimit: boolea
 
 export type PlayersData = {
   proxy: boolean;
+  bedrock: boolean;
   started: boolean;
   onlineMode: boolean;
   whitelistEnabled: boolean;

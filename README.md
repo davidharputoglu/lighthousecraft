@@ -27,13 +27,13 @@
 
 ## English
 
-LighthouseCraft is a desktop and web application that creates and manages your own Minecraft servers (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge and proxies such as Velocity, Waterfall and BungeeCord). It downloads the official server files for you, starts and stops the server, shows the live console, edits settings, and manages players and plugins.
+LighthouseCraft is a desktop and web application that creates and manages your own Minecraft servers (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge and proxies such as Velocity, Waterfall and BungeeCord), plus Bedrock Dedicated Server on Windows and Linux. It downloads the official server files for you, starts and stops the server, shows the live console, edits settings, and manages players and plugins.
 
 Created by David HARPUTOGLU (with AI assistance). Licensed under **AGPL-3.0-only**.
 
 ### ✨ Features
 
-- **11 server types**: Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord.
+- **12 server types**: Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord and Bedrock Dedicated Server (Windows and Linux).
 - **Guided creation wizard**: version, memory, world, port and access mode.
 - **Port checks and memory recommendations** based on your machine.
 - **Automatic Java detection**, plus portable Java (Eclipse Temurin) download on demand.
@@ -210,13 +210,13 @@ This program is free software: you can redistribute it and/or modify it under th
 
 <h2 align="center">🇫🇷 Français</h2>
 
-LighthouseCraft est une application de bureau et web qui crée et gère tes propres serveurs Minecraft (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge et proxys comme Velocity, Waterfall et BungeeCord). Elle télécharge les fichiers officiels des serveurs, démarre et arrête le serveur, affiche la console en direct, modifie les paramètres et gère les joueurs et les plugins.
+LighthouseCraft est une application de bureau et web qui crée et gère tes propres serveurs Minecraft (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge et proxys comme Velocity, Waterfall et BungeeCord), ainsi que Bedrock Dedicated Server sur Windows et Linux. Elle télécharge les fichiers officiels des serveurs, démarre et arrête le serveur, affiche la console en direct, modifie les paramètres et gère les joueurs et les plugins.
 
 Créée par David HARPUTOGLU (aidé par IA). Publiée sous licence **AGPL-3.0-only**.
 
 ### ✨ Fonctionnalités
 
-- **11 types de serveurs** : Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord.
+- **12 types de serveurs** : Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord et Bedrock Dedicated Server (Windows et Linux).
 - **Assistant de création** : version, mémoire, monde, port et accès.
 - **Vérification des ports et conseil de mémoire** selon la machine.
 - **Détection automatique de Java** et installation de Java portable (Eclipse Temurin) à la demande.
@@ -393,13 +393,13 @@ Ce logiciel est libre : tu peux le redistribuer et/ou le modifier selon les term
 
 <h2 align="center">🇹🇷 Türkçe</h2>
 
-LighthouseCraft, kendi Minecraft sunucularınızı (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge ve Velocity, Waterfall, BungeeCord gibi proxy'ler) oluşturup yönetmeniz için masaüstü ve web uygulamasıdır. Resmî sunucu dosyalarını sizin için indirir, sunucuyu başlatıp durdurur, canlı konsolu gösterir, ayarları düzenler; oyuncuları ve eklentileri yönetir.
+LighthouseCraft, kendi Minecraft sunucularınızı (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge ve Velocity, Waterfall, BungeeCord gibi proxy'ler) ve Windows ile Linux'ta Bedrock Dedicated Server'ı oluşturup yönetmeniz için masaüstü ve web uygulamasıdır. Resmî sunucu dosyalarını sizin için indirir, sunucuyu başlatıp durdurur, canlı konsolu gösterir, ayarları düzenler; oyuncuları ve eklentileri yönetir.
 
 David HARPUTOGLU tarafından (yapay zekâ desteğiyle) geliştirildi. **AGPL-3.0-only** lisansı ile yayımlanmıştır.
 
 ### ✨ Özellikler
 
-- **11 sunucu türü**: Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord.
+- **12 sunucu türü**: Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, Velocity, Waterfall, BungeeCord ve Bedrock Dedicated Server (Windows ve Linux).
 - **Adım adım oluşturma sihirbazı**: sürüm, bellek, dünya, port ve erişim.
 - **Port denetimi ve bilgisayarınıza göre bellek önerisi**.
 - **Java'nın otomatik algılanması** ve istek üzerine taşınabilir Java (Eclipse Temurin) indirme.

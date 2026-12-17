@@ -59,6 +59,30 @@ export function PlayersPanel({ id }: Props) {
     );
   }
 
+  if (data.bedrock) {
+    return (
+      <>
+        <div className="card settings-card">
+          <h2 className="section-title">{t("players.connectTitle")}</h2>
+          <div className="addresses">
+            {data.addresses.map((item) => (
+              <div key={`${item.label}-${item.address}`} className="address-row">
+                <span className="muted small">{item.label === "Cette machine" ? t("players.thisMachine") : item.label}</span>
+                <code>{item.address}</code>
+              </div>
+            ))}
+          </div>
+          <p className="hint">{t("players.connectHint", { port: data.port })}</p>
+          <p className="hint">{t("players.bedrockFirewallHint", { port: data.port })}</p>
+        </div>
+        <div className="card settings-card">
+          <h2 className="section-title">{t("players.bedrockTitle")}</h2>
+          <p className="muted">{t("players.bedrockNote")}</p>
+        </div>
+      </>
+    );
+  }
+
   const locked = data.started;
 
   async function mutate(action: () => Promise<PlayersData>, message: string) {

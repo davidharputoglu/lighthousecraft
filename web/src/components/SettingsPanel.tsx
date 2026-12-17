@@ -91,13 +91,52 @@ const SECTIONS: Section[] = [
   },
 ];
 
-const CATALOG_KEYS = new Set(SECTIONS.flatMap((section) => section.fields.map((field) => field.key)));
+const BEDROCK_SECTIONS: Section[] = [
+  {
+    titleKey: "settings.section.general",
+    fields: [
+      { key: "server-name", kind: "text", fallback: "Dedicated Server" },
+      { key: "server-port", kind: "number", min: 1, max: 65535, fallback: "19132" },
+      { key: "server-portv6", kind: "number", min: 1, max: 65535, fallback: "19133" },
+      { key: "max-players", kind: "number", min: 1, max: 500, fallback: "10" },
+      { key: "online-mode", kind: "bool", fallback: "true" },
+      { key: "allow-list", kind: "bool", fallback: "false" },
+      { key: "enable-lan-visibility", kind: "bool", fallback: "true" },
+    ],
+  },
+  {
+    titleKey: "settings.section.game",
+    fields: [
+      { key: "gamemode", kind: "select", fallback: "survival", options: ["survival", "creative", "adventure"] },
+      { key: "difficulty", kind: "select", fallback: "normal", options: DIFFICULTIES },
+      { key: "allow-cheats", kind: "bool", fallback: "false" },
+      { key: "default-player-permission-level", kind: "select", fallback: "member", options: ["visitor", "member", "operator"] },
+      { key: "player-idle-timeout", kind: "number", min: 0, fallback: "30" },
+    ],
+  },
+  {
+    titleKey: "settings.section.world",
+    fields: [
+      { key: "level-name", kind: "text", fallback: "Bedrock level" },
+      { key: "level-seed", kind: "text", fallback: "" },
+      { key: "view-distance", kind: "number", min: 4, max: 32, fallback: "32" },
+      { key: "tick-distance", kind: "number", min: 4, max: 12, fallback: "4" },
+      { key: "texturepack-required", kind: "bool", fallback: "false" },
+      { key: "compression-threshold", kind: "number", min: 0, max: 65535, fallback: "1" },
+    ],
+  },
+];
+
+const JAVA_CATALOG_KEYS = new Set(SECTIONS.flatMap((section) => section.fields.map((field) => field.key)));
+const BEDROCK_CATALOG_KEYS = new Set(BEDROCK_SECTIONS.flatMap((section) => section.fields.map((field) => field.key)));
+const CATALOG_KEYS = new Set([...JAVA_CATALOG_KEYS, ...BEDROCK_CATALOG_KEYS]);
 const HINT_KEYS = new Set([
   "motd", "server-port", "max-players", "online-mode", "enable-status", "hide-online-players", "enable-command-block", "player-idle-timeout",
   "pvp", "allow-flight", "force-gamemode", "hardcore", "allow-nether", "spawn-monsters", "spawn-animals", "spawn-npcs",
   "level-name", "level-seed", "level-type", "generate-structures", "spawn-protection", "view-distance", "simulation-distance", "max-world-size",
   "white-list", "enforce-whitelist", "enforce-secure-profile", "prevent-proxy-connections",
   "server-ip", "network-compression-threshold", "enable-query", "enable-rcon", "max-tick-time",
+  "server-portv6", "allow-list", "allow-cheats", "default-player-permission-level", "tick-distance",
 ]);
 const PROP_KEY_RE = /^[A-Za-z0-9_.-]+$/;
 
@@ -112,7 +151,7 @@ type Baseline = {
 function snapshot(data: ServerSettingsData): Baseline {
   const map = new Map(data.properties.map((entry) => [entry.key, entry.value]));
   const values: Record<string, string> = {};
-  for (const section of SECTIONS) {
+  for (const section of data.bedrock ? BEDROCK_SECTIONS : SECTIONS) {
     for (const field of section.fields) values[field.key] = map.get(field.key) ?? field.fallback;
   }
   return {
@@ -189,7 +228,9 @@ export function SettingsPanel({ id, onSaved }: Props) {
     if (eula !== baseline.eula) return true;
     if (jvmArgs.trim() !== baseline.jvmArgs.trim()) return true;
     if (Number(memoryText) !== baseline.memoryMb) return true;
-    for (const key of CATALOG_KEYS) if (values[key] !== baseline.values[key]) return true;
+    for (const key of data.bedrock ? BEDROCK_CATALOG_KEYS : JAVA_CATALOG_KEYS) {
+      if (values[key] !== baseline.values[key]) return true;
+    }
     if (custom.length !== baseline.custom.length) return true;
     for (const entry of custom) {
       const old = baseline.custom.find((item) => item.key === entry.key);
@@ -316,6 +357,8 @@ export function SettingsPanel({ id, onSaved }: Props) {
         <h2 className="section-title">{t("settings.eulaTitle")}</h2>
         {data.proxy ? (
           <p className="muted">{t("settings.proxyNoEula")}</p>
+        ) : data.bedrock ? (
+          <p className="muted">{t("settings.bedrockEulaNote")}</p>
         ) : (
           <>
             <p className="muted">
@@ -339,6 +382,10 @@ export function SettingsPanel({ id, onSaved }: Props) {
 
       <div className="card settings-card">
         <h2 className="section-title">{t("settings.resourcesTitle")}</h2>
+        {data.bedrock ? (
+          <div className="info-box">{t("settings.bedrockResourcesNote")}</div>
+        ) : (
+        <>
         <div className="settings-grid">
           <label className="setting">
             <span className="setting-label">{t("settings.memory")}</span>
@@ -374,6 +421,8 @@ export function SettingsPanel({ id, onSaved }: Props) {
             setSuccess(null);
           }}
         />
+        </>
+        )}
       </div>
 
       {!data.proxy && (
@@ -383,12 +432,18 @@ export function SettingsPanel({ id, onSaved }: Props) {
           {values["white-list"] === "true" && values["online-mode"] === "false" && (
             <div className="alert alert-warn">{t("settings.whitelistOfflineWarn")}</div>
           )}
-          {SECTIONS.map((section) => (
+          {(data.bedrock ? BEDROCK_SECTIONS : SECTIONS).map((section) => (
             <section key={section.titleKey} className="settings-section">
               <h3>{t(section.titleKey)}</h3>
               <div className="settings-grid">
                 {section.fields.map((field) => (
-                  <SettingField key={field.key} field={field} value={values[field.key]} onChange={(value) => update(field.key, value)} />
+                  <SettingField
+                    key={field.key}
+                    field={field}
+                    value={values[field.key]}
+                    bedrock={data.bedrock}
+                    onChange={(value) => update(field.key, value)}
+                  />
                 ))}
               </div>
             </section>
@@ -458,13 +513,24 @@ function optionLabel(fieldKey: string, value: string, translate: (key: MessageKe
   if (fieldKey === "gamemode") return translate(`wizard.mode.${value}` as MessageKey);
   if (fieldKey === "difficulty") return translate(`wizard.diff.${value}` as MessageKey);
   if (fieldKey === "level-type") return translate(`wizard.world.${value.replace("minecraft:", "")}` as MessageKey);
+  if (fieldKey === "default-player-permission-level") return translate(`settings.bedrockPerm.${value}` as MessageKey);
   if (fieldKey === "op-permission-level" || fieldKey === "function-permission-level") {
     return translate(`settings.perm.${value}` as MessageKey);
   }
   return value;
 }
 
-function SettingField({ field, value, onChange }: { field: Field; value: string; onChange: (value: string) => void }) {
+function SettingField({
+  field,
+  value,
+  bedrock,
+  onChange,
+}: {
+  field: Field;
+  value: string;
+  bedrock: boolean;
+  onChange: (value: string) => void;
+}) {
   const { t } = useI18n();
   const options = field.options ? [...field.options] : [];
   if (field.kind === "select" && !options.includes(value)) {
@@ -503,7 +569,13 @@ function SettingField({ field, value, onChange }: { field: Field; value: string;
           onChange={(event) => onChange(event.target.value)}
         />
       )}
-      {HINT_KEYS.has(field.key) && <span className="hint">{t(`field.${field.key}.hint` as MessageKey)}</span>}
+      {HINT_KEYS.has(field.key) && (
+        <span className="hint">
+          {bedrock && field.key === "server-port"
+            ? t("field.server-port.bedrockHint")
+            : t(`field.${field.key}.hint` as MessageKey)}
+        </span>
+      )}
     </div>
   );
 }
