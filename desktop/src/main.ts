@@ -1,5 +1,5 @@
 /**
- * Desktop window for Atelier Minecraft.
+ * Desktop window for LighthouseCraft.
  * Starts the local server (bundled in one file), then shows the interface in a native window.
  */
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
@@ -8,8 +8,8 @@ import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const APP_NAME = "Atelier Minecraft";
-const SMOKE = process.env.ATELIER_SMOKE_TEST === "1";
+const APP_NAME = "LighthouseCraft";
+const SMOKE = process.env.LIGHTHOUSECRAFT_SMOKE_TEST === "1";
 const LANGUAGES = ["", "fr", "en", "it", "pt", "es", "tr", "ar"];
 
 app.setName(APP_NAME);
@@ -37,7 +37,7 @@ let serverApi: ServerApi | null = null;
 let quitting = false;
 
 function configDir(): string {
-  return process.env.ATELIER_CONFIG_DIR ? path.resolve(process.env.ATELIER_CONFIG_DIR) : app.getPath("userData");
+  return process.env.LIGHTHOUSECRAFT_CONFIG_DIR ? path.resolve(process.env.LIGHTHOUSECRAFT_CONFIG_DIR) : app.getPath("userData");
 }
 
 function readInstallerIni(file: string): Partial<Record<keyof DesktopConfig, unknown>> | null {
@@ -244,7 +244,7 @@ function createWindow(url: string) {
 }
 
 function registerIpc() {
-  ipcMain.handle("atelier:choose-folder", async (_event, current: string) => {
+  ipcMain.handle("lighthousecraft:choose-folder", async (_event, current: string) => {
     if (!mainWindow) return null;
     const result = await dialog.showOpenDialog(mainWindow, {
       title: "Dossier des serveurs Minecraft",
@@ -254,7 +254,7 @@ function registerIpc() {
     return result.canceled || !result.filePaths.length ? null : result.filePaths[0];
   });
 
-  ipcMain.on("atelier:restart", () => {
+  ipcMain.on("lighthousecraft:restart", () => {
     void stopServer()
       .catch(() => undefined)
       .finally(() => {
@@ -290,7 +290,7 @@ async function smokeTest(url: string) {
   )) as Record<string, unknown>;
   const payload = JSON.stringify({ url, ...result }, null, 2);
   console.log(`SMOKE_RESULT=${payload}`);
-  if (process.env.ATELIER_SMOKE_OUT) fs.writeFileSync(process.env.ATELIER_SMOKE_OUT, payload);
+  if (process.env.LIGHTHOUSECRAFT_SMOKE_OUT) fs.writeFileSync(process.env.LIGHTHOUSECRAFT_SMOKE_OUT, payload);
 }
 
 async function stopServer() {
@@ -337,7 +337,7 @@ if (!gotLock) {
           exitCode = 1;
           const message = err instanceof Error ? err.message : String(err);
           console.error("SMOKE_FAILED", message);
-          if (process.env.ATELIER_SMOKE_OUT) fs.writeFileSync(process.env.ATELIER_SMOKE_OUT, JSON.stringify({ error: message }));
+          if (process.env.LIGHTHOUSECRAFT_SMOKE_OUT) fs.writeFileSync(process.env.LIGHTHOUSECRAFT_SMOKE_OUT, JSON.stringify({ error: message }));
         } finally {
           quitting = true;
           await stopServer().catch(() => undefined);
@@ -345,7 +345,7 @@ if (!gotLock) {
         }
       }
     } catch (err) {
-      console.error("Atelier Minecraft n'a pas pu démarrer :", err instanceof Error ? err.message : String(err));
+      console.error("LighthouseCraft n'a pas pu démarrer :", err instanceof Error ? err.message : String(err));
       quitting = true;
       app.exit(1);
     }

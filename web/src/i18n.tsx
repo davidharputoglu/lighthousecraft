@@ -48,7 +48,7 @@ export function formatGb(mb: number, lang: Lang, gbLabel: string): string {
 
 function detectLang(initialLang?: Lang): Lang {
   try {
-    const saved = window.localStorage.getItem("atelier.lang");
+    const saved = window.localStorage.getItem("lighthousecraft.lang");
     if (saved && saved in DICTS) return saved as Lang;
   } catch {
     /* storage unavailable */
@@ -73,7 +73,7 @@ export function I18nProvider({ children, initialLang }: { children: ReactNode; i
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     try {
-      window.localStorage.setItem("atelier.lang", lang);
+      window.localStorage.setItem("lighthousecraft.lang", lang);
     } catch {
       /* storage unavailable */
     }

@@ -31,7 +31,7 @@ export const fr = {
   "app.java": "Java : {value}",
   "app.javaNone": "aucun",
   "app.language": "Langue",
-  "app.footerBefore": "Atelier Minecraft 0.1 — Créé par",
+  "app.footerBefore": "LighthouseCraft 0.2 — Créé par",
   "app.footerAuthor": "David HARPUTOGLU",
   "app.footerAfter": ", aidé par IA · Licence AGPL-3.0.",
   "list.title": "Vos serveurs",

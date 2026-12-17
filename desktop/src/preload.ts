@@ -3,7 +3,7 @@
  */
 import { contextBridge, ipcRenderer } from "electron";
 
-contextBridge.exposeInMainWorld("atelier", {
-  chooseFolder: (current?: string) => ipcRenderer.invoke("atelier:choose-folder", current ?? "") as Promise<string | null>,
-  restart: () => ipcRenderer.send("atelier:restart"),
+contextBridge.exposeInMainWorld("lighthousecraft", {
+  chooseFolder: (current?: string) => ipcRenderer.invoke("lighthousecraft:choose-folder", current ?? "") as Promise<string | null>,
+  restart: () => ipcRenderer.send("lighthousecraft:restart"),
 });

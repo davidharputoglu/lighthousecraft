@@ -188,8 +188,8 @@ export function isRestartRequired(next: AppConfig): boolean {
 
 /* ---------- Windows hosts file (custom browser name) ---------- */
 
-const HOSTS_BEGIN = "# BEGIN atelier-minecraft";
-const HOSTS_END = "# END atelier-minecraft";
+const HOSTS_BEGIN = "# BEGIN lighthousecraft";
+const HOSTS_END = "# END lighthousecraft";
 
 function hostsFile(): string | null {
   if (process.platform !== "win32") return null;
@@ -253,7 +253,7 @@ export async function applyHostsEntry(name: string): Promise<{ ok: boolean; reas
   if (!file) return { ok: false, reason: "unsupported" };
   if (name && !HOSTNAME_RE.test(name)) return { ok: false, reason: "invalid" };
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "atelier-hosts-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lighthousecraft-hosts-"));
   const script = path.join(dir, "set-hosts.ps1");
   const resultFile = path.join(dir, "result.txt");
   const ps = [
@@ -266,14 +266,14 @@ export async function applyHostsEntry(name: string): Promise<{ ok: boolean; reas
     "  $out = New-Object System.Collections.Generic.List[string]",
     "  $skip = $false",
     "  foreach ($line in $lines) {",
-    "    if ($line -match '^\\s*#\\s*BEGIN atelier-minecraft') { $skip = $true; continue }",
-    "    if ($line -match '^\\s*#\\s*END atelier-minecraft') { $skip = $false; continue }",
+    "    if ($line -match '^\\s*#\\s*BEGIN lighthousecraft') { $skip = $true; continue }",
+    "    if ($line -match '^\\s*#\\s*END lighthousecraft') { $skip = $false; continue }",
     "    if (-not $skip) { $out.Add($line) }",
     "  }",
     `  if ('${psQuote(name)}' -ne '') {`,
-    "    $out.Add('# BEGIN atelier-minecraft')",
+    "    $out.Add('# BEGIN lighthousecraft')",
     `    $out.Add('127.0.0.1 ${psQuote(name)}')`,
-    "    $out.Add('# END atelier-minecraft')",
+    "    $out.Add('# END lighthousecraft')",
     "  }",
     "  Set-Content -LiteralPath $hostsFile -Value $out -Encoding ASCII",
     "  Set-Content -LiteralPath $resultFile -Value 'ok' -Encoding ASCII",

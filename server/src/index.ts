@@ -320,7 +320,7 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 });
 
 const server = app.listen(PORT, HOST, () => {
-  console.log(`Atelier Minecraft : http://${HOST}:${PORT}`);
+  console.log(`LighthouseCraft : http://${HOST}:${PORT}`);
 });
 
 // Graceful shutdown (docker stop, Ctrl+C, desktop window close): stop Minecraft servers first.
@@ -330,7 +330,7 @@ let shuttingDown = false;
 export async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`Atelier Minecraft : arrêt demandé (${signal}).`);
+  console.log(`LighthouseCraft : arrêt demandé (${signal}).`);
   const force = setTimeout(() => process.exit(1), 25_000);
   force.unref();
   server.close();

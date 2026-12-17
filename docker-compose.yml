@@ -1,8 +1,8 @@
 services:
-  atelier-minecraft:
+  lighthousecraft:
     build: .
-    image: atelier-minecraft:latest
-    container_name: atelier-minecraft
+    image: lighthousecraft:latest
+    container_name: lighthousecraft
     restart: unless-stopped
     ports:
       # Interface web. Sans mot de passe : à garder sur le réseau local ou derrière un VPN.
@@ -14,7 +14,7 @@ services:
       MC_PORT: 8787
       MC_DATA_DIR: /data
     volumes:
-      - atelier-minecraft-data:/data
+      - lighthousecraft-data:/data
     stop_grace_period: 30s
     healthcheck:
       test:
@@ -30,4 +30,4 @@ services:
       start_period: 10s
 
 volumes:
-  atelier-minecraft-data:
+  lighthousecraft-data:

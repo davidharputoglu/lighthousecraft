@@ -33,7 +33,7 @@ export const tr: Record<MessageKey, string> = {
   "app.java": "Java: {value}",
   "app.javaNone": "yok",
   "app.language": "Dil",
-  "app.footerBefore": "Atelier Minecraft 0.1 — Oluşturan",
+  "app.footerBefore": "LighthouseCraft 0.2 — Oluşturan",
   "app.footerAuthor": "David HARPUTOGLU",
   "app.footerAfter": ", yapay zekâ yardımıyla · AGPL-3.0 Lisansı.",
   "list.title": "Sunucularınız",

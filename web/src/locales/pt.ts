@@ -33,7 +33,7 @@ export const pt: Record<MessageKey, string> = {
   "app.java": "Java: {value}",
   "app.javaNone": "nenhum",
   "app.language": "Idioma",
-  "app.footerBefore": "Atelier Minecraft 0.1 — Criado por",
+  "app.footerBefore": "LighthouseCraft 0.2 — Criado por",
   "app.footerAuthor": "David HARPUTOGLU",
   "app.footerAfter": ", com ajuda de IA · Licença AGPL-3.0.",
   "list.title": "Seus servidores",

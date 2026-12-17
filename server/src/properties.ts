@@ -17,7 +17,7 @@ export function buildProperties(settings: ServerSettings): string {
   const { name, port, world } = settings;
   const seed = world.seed.trim();
   const lines = [
-    "# Fichier genere par Atelier Minecraft",
+    "# Fichier genere par LighthouseCraft",
     `motd=${name}`,
     `server-port=${port}`,
     "server-ip=",

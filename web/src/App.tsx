@@ -67,7 +67,7 @@ export default function App() {
         <div className="brand" onClick={() => setView({ name: "list" })} role="button" tabIndex={0}>
           <img className="brand-mark" src="/logo.png" alt="" aria-hidden="true" />
           <div>
-            <div className="brand-title">Atelier Minecraft</div>
+            <div className="brand-title">LighthouseCraft</div>
             <div className="brand-sub">{t("app.tagline")}</div>
           </div>
         </div>

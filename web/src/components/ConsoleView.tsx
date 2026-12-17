@@ -302,7 +302,7 @@ export function ConsoleView({ id, onBack, onJavaChanged }: Props) {
               <div className="muted">{t("console.noOutput")}</div>
             ) : (
               logs.map((entry, index) => (
-                <div key={`${entry.t}-${index}`} className={entry.line.startsWith("[atelier]") ? "log-line own" : "log-line"}>
+                <div key={`${entry.t}-${index}`} className={entry.line.startsWith("[lighthousecraft]") ? "log-line own" : "log-line"}>
                   {entry.line}
                 </div>
               ))

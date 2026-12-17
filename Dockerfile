@@ -20,8 +20,8 @@ RUN npm run build
 # ---- Étape 2 : image d'exécution ----
 FROM node:22-bookworm-slim AS runtime
 
-LABEL org.opencontainers.image.title="Atelier Minecraft" \
-      org.opencontainers.image.version="0.1.0" \
+LABEL org.opencontainers.image.title="LighthouseCraft" \
+      org.opencontainers.image.version="0.2.0" \
       org.opencontainers.image.authors="David HARPUTOGLU (aidé par IA) <kasparof57@gmail.com>" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 

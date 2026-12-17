@@ -46,8 +46,8 @@ export function AppSettingsPanel({ initial, onSaved, onClose }: Props) {
   }
 
   async function browse() {
-    if (!window.atelier?.chooseFolder) return;
-    const folder = await window.atelier.chooseFolder(dataDir || rt.dataDir);
+    if (!window.lighthousecraft?.chooseFolder) return;
+    const folder = await window.lighthousecraft.chooseFolder(dataDir || rt.dataDir);
     if (folder) {
       setDataDir(folder);
       setSuccess(null);
@@ -171,7 +171,7 @@ export function AppSettingsPanel({ initial, onSaved, onClose }: Props) {
                 }}
                 disabled={disabled}
               />
-              {window.atelier?.chooseFolder && (
+              {window.lighthousecraft?.chooseFolder && (
                 <button className="btn" type="button" onClick={() => void browse()} disabled={disabled}>
                   {t("appSettings.dataBrowse")}
                 </button>
@@ -289,8 +289,8 @@ export function AppSettingsPanel({ initial, onSaved, onClose }: Props) {
         {data.restartRequired && (
           <div className="alert alert-warn app-restart">
             <span>{t("appSettings.restartNeeded")}</span>
-            {window.atelier?.restart && (
-              <button className="btn btn-primary small" type="button" onClick={() => window.atelier?.restart()}>
+            {window.lighthousecraft?.restart && (
+              <button className="btn btn-primary small" type="button" onClick={() => window.lighthousecraft?.restart()}>
                 {t("appSettings.restart")}
               </button>
             )}

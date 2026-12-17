@@ -290,7 +290,7 @@ async function downloadServer(rt: Runtime) {
     rt.meta.installed = !installer;
     saveMeta(rt);
     const sizeMb = Math.max(1, Math.round((rt.download.total || rt.download.received) / 1048576));
-    pushLine(rt, `[atelier] ${sw?.name ?? rt.meta.type} ${rt.meta.version} téléchargé (${sizeMb} Mo).`);
+    pushLine(rt, `[lighthousecraft] ${sw?.name ?? rt.meta.type} ${rt.meta.version} téléchargé (${sizeMb} Mo).`);
     if (rt.status === "downloading") setStatus(rt, "stopped");
     else setStatus(rt, rt.status);
     broadcast(rt, { type: "download", download: rt.download });
@@ -301,7 +301,7 @@ async function downloadServer(rt: Runtime) {
       rt.download.error = message;
       rt.download.done = false;
     }
-    pushLine(rt, `[atelier] Erreur : ${message}`);
+    pushLine(rt, `[lighthousecraft] Erreur : ${message}`);
     broadcast(rt, { type: "download", download: rt.download });
     throw err;
   }
@@ -400,8 +400,8 @@ export async function createServer(input: Partial<ServerConfig>) {
   };
   runtimes.set(id, rt);
   saveMeta(rt);
-  pushLine(rt, `[atelier] Dossier créé : ${dir}`);
-  pushLine(rt, `[atelier] Téléchargement de ${getSoftware(type)?.name ?? type} ${version}…`);
+  pushLine(rt, `[lighthousecraft] Dossier créé : ${dir}`);
+  pushLine(rt, `[lighthousecraft] Téléchargement de ${getSoftware(type)?.name ?? type} ${version}…`);
   downloadServer(rt).catch(() => {
     /* error already reported in download.error */
   });
@@ -415,11 +415,11 @@ export function acceptEula(id: string) {
   const rt = get(id);
   fs.writeFileSync(
     eulaPath(rt),
-    `# Accepte dans l'application Atelier Minecraft le ${new Date().toISOString()}\neula=true\n`,
+    `# Accepte dans l'application LighthouseCraft le ${new Date().toISOString()}\neula=true\n`,
   );
   rt.meta.eulaAccepted = true;
   saveMeta(rt);
-  pushLine(rt, "[atelier] EULA de Minecraft acceptée par l'utilisateur.");
+  pushLine(rt, "[lighthousecraft] EULA de Minecraft acceptée par l'utilisateur.");
   return publicView(rt);
 }
 
@@ -477,15 +477,15 @@ function writeEula(rt: Runtime, accept: boolean) {
   fs.writeFileSync(
     eulaPath(rt),
     accept
-      ? `# Accepte dans l'application Atelier Minecraft le ${new Date().toISOString()}\neula=true\n`
-      : `# Refus enregistre dans l'application Atelier Minecraft le ${new Date().toISOString()}\neula=false\n`,
+      ? `# Accepte dans l'application LighthouseCraft le ${new Date().toISOString()}\neula=true\n`
+      : `# Refus enregistre dans l'application LighthouseCraft le ${new Date().toISOString()}\neula=false\n`,
   );
   rt.meta.eulaAccepted = accept;
   pushLine(
     rt,
     accept
-      ? "[atelier] EULA de Minecraft acceptée par l'utilisateur."
-      : "[atelier] EULA de Minecraft refusée par l'utilisateur.",
+      ? "[lighthousecraft] EULA de Minecraft acceptée par l'utilisateur."
+      : "[lighthousecraft] EULA de Minecraft refusée par l'utilisateur.",
   );
 }
 
@@ -555,7 +555,7 @@ export function saveSettings(id: string, input: unknown) {
     for (const [key, value] of incoming) {
       if (!written.has(key) && !toRemove.has(key)) lines.push(`${key}=${value}`);
     }
-    fs.writeFileSync(propertiesPath(rt), `# Fichier modifie dans Atelier Minecraft\n${lines.join("\n")}\n`);
+    fs.writeFileSync(propertiesPath(rt), `# Fichier modifie dans LighthouseCraft\n${lines.join("\n")}\n`);
 
     // Keep application metadata in sync with the important properties.
     const port = incoming.get("server-port");
@@ -579,7 +579,7 @@ export function saveSettings(id: string, input: unknown) {
   }
 
   saveMeta(rt);
-  pushLine(rt, "[atelier] Paramètres enregistrés.");
+  pushLine(rt, "[lighthousecraft] Paramètres enregistrés.");
   return { server: publicView(rt), settings: getSettings(id) };
 }
 
@@ -711,7 +711,7 @@ export async function addWhitelistPlayer(id: string, rawName: unknown) {
   entries.push({ uuid: player.uuid, name: player.name });
   entries.sort((a, b) => String(a.name).localeCompare(String(b.name)));
   writeJsonArray(file, entries);
-  pushLine(rt, `[atelier] ${player.name} ajouté à la liste blanche.`);
+  pushLine(rt, `[lighthousecraft] ${player.name} ajouté à la liste blanche.`);
   return getPlayers(id);
 }
 
@@ -724,7 +724,7 @@ export function removeWhitelistPlayer(id: string, rawName: string) {
   const entries = before.filter((entry) => String(entry.name ?? "").toLowerCase() !== name.toLowerCase());
   if (entries.length === before.length) throw new HttpError(404, `« ${name} » n'est pas dans la liste blanche.`);
   writeJsonArray(file, entries);
-  pushLine(rt, `[atelier] ${name} retiré de la liste blanche.`);
+  pushLine(rt, `[lighthousecraft] ${name} retiré de la liste blanche.`);
   return getPlayers(id);
 }
 
@@ -745,7 +745,7 @@ export async function addOp(id: string, rawName: unknown, rawLevel: unknown) {
   const entries = [...before, { uuid: player.uuid, name: player.name, level, bypassesPlayerLimit: false }];
   entries.sort((a, b) => String(a.name).localeCompare(String(b.name)));
   writeJsonArray(file, entries);
-  pushLine(rt, `[atelier] ${player.name} nommé opérateur (niveau ${level}).`);
+  pushLine(rt, `[lighthousecraft] ${player.name} nommé opérateur (niveau ${level}).`);
   return getPlayers(id);
 }
 
@@ -758,7 +758,7 @@ export function removeOp(id: string, rawName: string) {
   const entries = before.filter((entry) => String(entry.name ?? "").toLowerCase() !== name.toLowerCase());
   if (entries.length === before.length) throw new HttpError(404, `« ${name} » n'est pas opérateur.`);
   writeJsonArray(file, entries);
-  pushLine(rt, `[atelier] ${name} n'est plus opérateur.`);
+  pushLine(rt, `[lighthousecraft] ${name} n'est plus opérateur.`);
   return getPlayers(id);
 }
 
@@ -867,9 +867,9 @@ function promoteSubfolder(rt: Runtime) {
 async function runInstaller(rt: Runtime, java: JavaInstall): Promise<void> {
   const sw = getSoftware(rt.meta.type);
   setStatus(rt, "installing", null);
-  pushLine(rt, `[atelier] Installation de ${sw?.name ?? rt.meta.type} ${rt.meta.version} (une seule fois)…`);
+  pushLine(rt, `[lighthousecraft] Installation de ${sw?.name ?? rt.meta.type} ${rt.meta.version} (une seule fois)…`);
   const args = installerArgs(rt);
-  pushLine(rt, `[atelier] Commande : "${java.path}" ${args.join(" ")}`);
+  pushLine(rt, `[lighthousecraft] Commande : "${java.path}" ${args.join(" ")}`);
 
   const code = await new Promise<number | null>((resolve) => {
     let settled = false;
@@ -887,7 +887,7 @@ async function runInstaller(rt: Runtime, java: JavaInstall): Promise<void> {
     rt.proc = proc;
     attachOutput(rt, proc);
     proc.on("error", (err) => {
-      pushLine(rt, `[atelier] Impossible de lancer Java : ${err.message}`);
+      pushLine(rt, `[lighthousecraft] Impossible de lancer Java : ${err.message}`);
       finish(-1);
     });
     proc.on("close", (exitCode) => finish(exitCode));
@@ -902,7 +902,7 @@ async function runInstaller(rt: Runtime, java: JavaInstall): Promise<void> {
   promoteSubfolder(rt);
   rt.meta.installed = true;
   saveMeta(rt);
-  pushLine(rt, "[atelier] Installation terminée.");
+  pushLine(rt, "[lighthousecraft] Installation terminée.");
 }
 
 /**
@@ -924,7 +924,7 @@ function memoryArgs(rt: Runtime) {
 function writeJvmArgs(rt: Runtime) {
   fs.writeFileSync(
     path.join(rt.dir, "user_jvm_args.txt"),
-    `# Genere par Atelier Minecraft\n${memoryArgs(rt).join("\n")}\n`,
+    `# Genere par LighthouseCraft\n${memoryArgs(rt).join("\n")}\n`,
   );
 }
 
@@ -1018,8 +1018,8 @@ export async function startServer(id: string, options: { javaPath?: string } = {
 
   const launch = buildLaunch(rt, java);
   setStatus(rt, "starting");
-  pushLine(rt, `[atelier] Java ${java.version} (${java.path})`);
-  pushLine(rt, `[atelier] Commande : "${launch.command}" ${launch.args.join(" ")}`);
+  pushLine(rt, `[lighthousecraft] Java ${java.version} (${java.path})`);
+  pushLine(rt, `[lighthousecraft] Commande : "${launch.command}" ${launch.args.join(" ")}`);
 
   const proc = spawn(launch.command, launch.args, {
     cwd: rt.dir,
@@ -1030,7 +1030,7 @@ export async function startServer(id: string, options: { javaPath?: string } = {
   attachOutput(rt, proc);
 
   proc.on("error", (err) => {
-    pushLine(rt, `[atelier] Impossible de lancer Java : ${err.message}`);
+    pushLine(rt, `[lighthousecraft] Impossible de lancer Java : ${err.message}`);
     rt.cause = "Java n'a pas pu démarrer. Vérifiez le chemin de Java.";
     rt.proc = null;
     setStatus(rt, "crashed", rt.cause);
@@ -1041,12 +1041,12 @@ export async function startServer(id: string, options: { javaPath?: string } = {
     rt.proc = null;
     rt.exitCode = code ?? null;
     if (wasStopping) {
-      pushLine(rt, "[atelier] Serveur arrêté.");
+      pushLine(rt, "[lighthousecraft] Serveur arrêté.");
       setStatus(rt, "stopped", null);
       return;
     }
     const cause = detectCause(rt);
-    pushLine(rt, `[atelier] Le serveur s'est arrêté (code ${code ?? "inconnu"}).`);
+    pushLine(rt, `[lighthousecraft] Le serveur s'est arrêté (code ${code ?? "inconnu"}).`);
     setStatus(rt, "crashed", cause ?? "Arrêt inattendu du serveur.");
   });
 
@@ -1057,7 +1057,7 @@ export async function stopServer(id: string) {
   const rt = get(id);
   if (!rt.proc) return publicView(rt);
   setStatus(rt, "stopping", null);
-  pushLine(rt, "[atelier] Arrêt demandé…");
+  pushLine(rt, "[lighthousecraft] Arrêt demandé…");
   try {
     rt.proc.stdin.write(`${stopWord(rt)}\n`);
   } catch {
@@ -1066,7 +1066,7 @@ export async function stopServer(id: string) {
   const proc = rt.proc;
   setTimeout(() => {
     if (rt.proc === proc) {
-      pushLine(rt, "[atelier] Le serveur ne répond pas, arrêt forcé.");
+      pushLine(rt, "[lighthousecraft] Le serveur ne répond pas, arrêt forcé.");
       proc.kill("SIGKILL");
     }
   }, 30_000);
@@ -1083,7 +1083,7 @@ export async function shutdownAll(timeoutMs = 18_000): Promise<void> {
       return new Promise<void>((resolve) => {
         const timer = setTimeout(() => {
           if (rt.proc === proc) {
-            pushLine(rt, "[atelier] Le serveur ne répond pas, arrêt forcé.");
+            pushLine(rt, "[lighthousecraft] Le serveur ne répond pas, arrêt forcé.");
             proc.kill("SIGKILL");
           }
         }, timeoutMs);

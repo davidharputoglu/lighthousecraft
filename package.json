@@ -1,10 +1,10 @@
 {
-  "name": "atelier-minecraft",
-  "version": "0.1.0",
+  "name": "lighthousecraft",
+  "version": "0.2.0",
   "private": true,
   "author": "David HARPUTOGLU (aidé par IA) <kasparof57@gmail.com>",
   "license": "AGPL-3.0-only",
-  "homepage": "https://github.com/davidharputoglu/atelier-minecraft",
+  "homepage": "https://github.com/davidharputoglu/lighthousecraft",
   "workspaces": [
     "server",
     "web",

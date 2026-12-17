@@ -3,10 +3,10 @@
 // beforeBuild renvoie false pour dire à electron-builder de ne pas gérer node_modules.
 /** @type {import("electron-builder").Configuration} */
 module.exports = {
-  appId: "fr.harputoglu.atelier-minecraft",
-  productName: "Atelier Minecraft",
+  appId: "fr.harputoglu.lighthousecraft",
+  productName: "LighthouseCraft",
   copyright: "Copyright © 2026 David HARPUTOGLU (aidé par IA)",
-  artifactName: "atelier-minecraft-${version}-${arch}.${ext}",
+  artifactName: "lighthousecraft-${version}-${arch}.${ext}",
   beforeBuild: async () => false,
   directories: {
     output: "../release",
@@ -34,16 +34,16 @@ module.exports = {
     include: "installer.nsh",
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    shortcutName: "Atelier Minecraft",
-    artifactName: "atelier-minecraft-${version}-setup-${arch}.${ext}",
+    shortcutName: "LighthouseCraft",
+    artifactName: "lighthousecraft-${version}-setup-${arch}.${ext}",
   },
   portable: {
-    artifactName: "atelier-minecraft-${version}-portable-${arch}.${ext}",
+    artifactName: "lighthousecraft-${version}-portable-${arch}.${ext}",
   },
   linux: {
     icon: "resources/icon.png",
     category: "Game",
-    executableName: "atelier-minecraft",
+    executableName: "lighthousecraft",
     synopsis: "Gestionnaire de serveurs Minecraft",
     description:
       "Créez et gérez vos serveurs Minecraft (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge, proxys) depuis une interface en français.",
@@ -55,7 +55,7 @@ module.exports = {
       { target: "tar.gz", arch: ["x64"] },
     ],
   },
-  appImage: { artifactName: "atelier-minecraft-${version}-x86_64.${ext}" },
-  deb: { artifactName: "atelier-minecraft-${version}-amd64.${ext}" },
-  rpm: { artifactName: "atelier-minecraft-${version}-x86_64.${ext}" },
+  appImage: { artifactName: "lighthousecraft-${version}-x86_64.${ext}" },
+  deb: { artifactName: "lighthousecraft-${version}-amd64.${ext}" },
+  rpm: { artifactName: "lighthousecraft-${version}-x86_64.${ext}" },
 };

@@ -1,118 +1,118 @@
-﻿; Options d'installation personnalisées d'Atelier Minecraft.
+﻿; Options d'installation personnalisées de LighthouseCraft.
 ; Page ajoutée après le choix du dossier d'installation.
-; Les choix sont écrits dans %APPDATA%\Atelier Minecraft\installer.ini
+; Les choix sont écrits dans %APPDATA%\LighthouseCraft\installer.ini
 ; et importés par l'application au premier lancement.
 
 !include nsDialogs.nsh
 !include LogicLib.nsh
 
-!define ATELIER_CB_GETCURSEL 0x0147
+!define LIGHTHOUSE_CB_GETCURSEL 0x0147
 
 !ifndef BUILD_UNINSTALLER
 
-Var AtelierDialog
-Var AtelierLang
-Var AtelierDataDir
-Var AtelierDataDirIn
-Var AtelierDataBrowse
-Var AtelierIfacePort
-Var AtelierIfacePortIn
-Var AtelierServerPort
-Var AtelierServerPortIn
-Var AtelierBrowser
-Var AtelierBrowserIn
-Var AtelierLangIn
+Var LighthouseDialog
+Var LighthouseLang
+Var LighthouseDataDir
+Var LighthouseDataDirIn
+Var LighthouseDataBrowse
+Var LighthouseIfacePort
+Var LighthouseIfacePortIn
+Var LighthouseServerPort
+Var LighthouseServerPortIn
+Var LighthouseBrowser
+Var LighthouseBrowserIn
+Var LighthouseLangIn
 
 !macro customInit
-  StrCpy $AtelierLang "fr"
-  StrCpy $AtelierDataDir "$APPDATA\Atelier Minecraft\data"
-  StrCpy $AtelierIfacePort "8787"
-  StrCpy $AtelierServerPort "25565"
-  StrCpy $AtelierBrowser ""
+  StrCpy $LighthouseLang "fr"
+  StrCpy $LighthouseDataDir "$APPDATA\LighthouseCraft\data"
+  StrCpy $LighthouseIfacePort "8787"
+  StrCpy $LighthouseServerPort "25565"
+  StrCpy $LighthouseBrowser ""
 !macroend
 
-Function AtelierBrowseData
+Function LighthouseBrowseData
   Pop $0
-  nsDialogs::SelectFolderDialog "Dossier des serveurs Minecraft" "$AtelierDataDir"
+  nsDialogs::SelectFolderDialog "Dossier des serveurs Minecraft" "$LighthouseDataDir"
   Pop $0
   ${If} $0 != "error"
   ${AndIf} $0 != ""
-    StrCpy $AtelierDataDir "$0"
-    ${NSD_SetText} $AtelierDataDirIn "$AtelierDataDir"
+    StrCpy $LighthouseDataDir "$0"
+    ${NSD_SetText} $LighthouseDataDirIn "$LighthouseDataDir"
   ${EndIf}
 FunctionEnd
 
-Function AtelierSettingsPage
+Function LighthouseSettingsPage
   nsDialogs::Create 1018
-  Pop $AtelierDialog
-  ${If} $AtelierDialog == error
+  Pop $LighthouseDialog
+  ${If} $LighthouseDialog == error
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 0 100% 18u "Options d'Atelier Minecraft. Vous pourrez les changer plus tard dans les réglages de l'application."
+  ${NSD_CreateLabel} 0 0 100% 18u "Options de LighthouseCraft. Vous pourrez les changer plus tard dans les réglages de l'application."
   Pop $0
 
   ${NSD_CreateLabel} 0 19u 100% 10u "Langue de l'interface :"
   Pop $0
   ${NSD_CreateDropList} 0 30u 100% 70u ""
-  Pop $AtelierLangIn
-  ${NSD_CB_AddString} $AtelierLangIn "Français"
-  ${NSD_CB_AddString} $AtelierLangIn "English"
-  ${NSD_CB_AddString} $AtelierLangIn "Italiano"
-  ${NSD_CB_AddString} $AtelierLangIn "Português"
-  ${NSD_CB_AddString} $AtelierLangIn "Español"
-  ${NSD_CB_AddString} $AtelierLangIn "Türkçe"
-  ${NSD_CB_AddString} $AtelierLangIn "العربية"
-  ${If} $AtelierLang == "en"
-    ${NSD_CB_SelectString} $AtelierLangIn "English"
-  ${ElseIf} $AtelierLang == "it"
-    ${NSD_CB_SelectString} $AtelierLangIn "Italiano"
-  ${ElseIf} $AtelierLang == "pt"
-    ${NSD_CB_SelectString} $AtelierLangIn "Português"
-  ${ElseIf} $AtelierLang == "es"
-    ${NSD_CB_SelectString} $AtelierLangIn "Español"
-  ${ElseIf} $AtelierLang == "tr"
-    ${NSD_CB_SelectString} $AtelierLangIn "Türkçe"
-  ${ElseIf} $AtelierLang == "ar"
-    ${NSD_CB_SelectString} $AtelierLangIn "العربية"
+  Pop $LighthouseLangIn
+  ${NSD_CB_AddString} $LighthouseLangIn "Français"
+  ${NSD_CB_AddString} $LighthouseLangIn "English"
+  ${NSD_CB_AddString} $LighthouseLangIn "Italiano"
+  ${NSD_CB_AddString} $LighthouseLangIn "Português"
+  ${NSD_CB_AddString} $LighthouseLangIn "Español"
+  ${NSD_CB_AddString} $LighthouseLangIn "Türkçe"
+  ${NSD_CB_AddString} $LighthouseLangIn "العربية"
+  ${If} $LighthouseLang == "en"
+    ${NSD_CB_SelectString} $LighthouseLangIn "English"
+  ${ElseIf} $LighthouseLang == "it"
+    ${NSD_CB_SelectString} $LighthouseLangIn "Italiano"
+  ${ElseIf} $LighthouseLang == "pt"
+    ${NSD_CB_SelectString} $LighthouseLangIn "Português"
+  ${ElseIf} $LighthouseLang == "es"
+    ${NSD_CB_SelectString} $LighthouseLangIn "Español"
+  ${ElseIf} $LighthouseLang == "tr"
+    ${NSD_CB_SelectString} $LighthouseLangIn "Türkçe"
+  ${ElseIf} $LighthouseLang == "ar"
+    ${NSD_CB_SelectString} $LighthouseLangIn "العربية"
   ${Else}
-    ${NSD_CB_SelectString} $AtelierLangIn "Français"
+    ${NSD_CB_SelectString} $LighthouseLangIn "Français"
   ${EndIf}
 
   ${NSD_CreateLabel} 0 47u 100% 10u "Dossier des serveurs Minecraft :"
   Pop $0
-  ${NSD_CreateText} 0 58u 72% 12u "$AtelierDataDir"
-  Pop $AtelierDataDirIn
+  ${NSD_CreateText} 0 58u 72% 12u "$LighthouseDataDir"
+  Pop $LighthouseDataDirIn
   ${NSD_CreateButton} 74% 58u 26% 12u "Parcourir..."
-  Pop $AtelierDataBrowse
-  ${NSD_OnClick} $AtelierDataBrowse AtelierBrowseData
+  Pop $LighthouseDataBrowse
+  ${NSD_OnClick} $LighthouseDataBrowse LighthouseBrowseData
 
   ${NSD_CreateLabel} 0 75u 100% 10u "Port de l'interface dans le navigateur (1024 à 65535) :"
   Pop $0
-  ${NSD_CreateNumber} 0 86u 30% 12u "$AtelierIfacePort"
-  Pop $AtelierIfacePortIn
+  ${NSD_CreateNumber} 0 86u 30% 12u "$LighthouseIfacePort"
+  Pop $LighthouseIfacePortIn
 
   ${NSD_CreateLabel} 0 102u 100% 10u "Port proposé pour les nouveaux serveurs Minecraft (1 à 65535) :"
   Pop $0
-  ${NSD_CreateNumber} 0 113u 30% 12u "$AtelierServerPort"
-  Pop $AtelierServerPortIn
+  ${NSD_CreateNumber} 0 113u 30% 12u "$LighthouseServerPort"
+  Pop $LighthouseServerPortIn
 
   ${NSD_CreateLabel} 0 129u 100% 10u "Nom personnalisé pour le navigateur (exemple : popo.com) :"
   Pop $0
-  ${NSD_CreateText} 0 140u 100% 12u "$AtelierBrowser"
-  Pop $AtelierBrowserIn
+  ${NSD_CreateText} 0 140u 100% 12u "$LighthouseBrowser"
+  Pop $LighthouseBrowserIn
 
   nsDialogs::Show
 FunctionEnd
 
-Function AtelierSettingsLeave
-  ${NSD_GetText} $AtelierDataDirIn $AtelierDataDir
-  ${NSD_GetText} $AtelierIfacePortIn $AtelierIfacePort
-  ${NSD_GetText} $AtelierServerPortIn $AtelierServerPort
-  ${NSD_GetText} $AtelierBrowserIn $AtelierBrowser
+Function LighthouseSettingsLeave
+  ${NSD_GetText} $LighthouseDataDirIn $LighthouseDataDir
+  ${NSD_GetText} $LighthouseIfacePortIn $LighthouseIfacePort
+  ${NSD_GetText} $LighthouseServerPortIn $LighthouseServerPort
+  ${NSD_GetText} $LighthouseBrowserIn $LighthouseBrowser
 
   StrCpy $0 "fr"
-  SendMessage $AtelierLangIn ${ATELIER_CB_GETCURSEL} 0 0 $1
+  SendMessage $LighthouseLangIn ${LIGHTHOUSE_CB_GETCURSEL} 0 0 $1
   ${If} $1 == 1
     StrCpy $0 "en"
   ${ElseIf} $1 == 2
@@ -126,26 +126,26 @@ Function AtelierSettingsLeave
   ${ElseIf} $1 == 6
     StrCpy $0 "ar"
   ${EndIf}
-  StrCpy $AtelierLang $0
+  StrCpy $LighthouseLang $0
 
-  ${If} $AtelierDataDir == ""
-    StrCpy $AtelierDataDir "$APPDATA\Atelier Minecraft\data"
+  ${If} $LighthouseDataDir == ""
+    StrCpy $LighthouseDataDir "$APPDATA\LighthouseCraft\data"
   ${EndIf}
-  ${If} $AtelierIfacePort == ""
-    StrCpy $AtelierIfacePort "8787"
+  ${If} $LighthouseIfacePort == ""
+    StrCpy $LighthouseIfacePort "8787"
   ${EndIf}
-  ${If} $AtelierServerPort == ""
-    StrCpy $AtelierServerPort "25565"
+  ${If} $LighthouseServerPort == ""
+    StrCpy $LighthouseServerPort "25565"
   ${EndIf}
 
-  IntOp $0 $AtelierIfacePort + 0
+  IntOp $0 $LighthouseIfacePort + 0
   ${If} $0 < 1024
   ${OrIf} $0 > 65535
     MessageBox MB_ICONEXCLAMATION|MB_OK "Le port de l'interface doit être entre 1024 et 65535."
     Abort
   ${EndIf}
 
-  IntOp $0 $AtelierServerPort + 0
+  IntOp $0 $LighthouseServerPort + 0
   ${If} $0 < 1
   ${OrIf} $0 > 65535
     MessageBox MB_ICONEXCLAMATION|MB_OK "Le port des serveurs Minecraft doit être entre 1 et 65535."
@@ -154,21 +154,21 @@ Function AtelierSettingsLeave
 FunctionEnd
 
 !macro customPageAfterChangeDir
-  Page custom AtelierSettingsPage AtelierSettingsLeave
+  Page custom LighthouseSettingsPage LighthouseSettingsLeave
 !macroend
 
 !macro customInstall
-  CreateDirectory "$APPDATA\Atelier Minecraft"
-  Delete "$APPDATA\Atelier Minecraft\installer.ini"
-  WriteINIStr "$APPDATA\Atelier Minecraft\installer.ini" "settings" "language" "$AtelierLang"
-  WriteINIStr "$APPDATA\Atelier Minecraft\installer.ini" "settings" "dataDir" "$AtelierDataDir"
-  WriteINIStr "$APPDATA\Atelier Minecraft\installer.ini" "settings" "port" "$AtelierIfacePort"
-  WriteINIStr "$APPDATA\Atelier Minecraft\installer.ini" "settings" "defaultServerPort" "$AtelierServerPort"
-  WriteINIStr "$APPDATA\Atelier Minecraft\installer.ini" "settings" "browserName" "$AtelierBrowser"
+  CreateDirectory "$APPDATA\LighthouseCraft"
+  Delete "$APPDATA\LighthouseCraft\installer.ini"
+  WriteINIStr "$APPDATA\LighthouseCraft\installer.ini" "settings" "language" "$LighthouseLang"
+  WriteINIStr "$APPDATA\LighthouseCraft\installer.ini" "settings" "dataDir" "$LighthouseDataDir"
+  WriteINIStr "$APPDATA\LighthouseCraft\installer.ini" "settings" "port" "$LighthouseIfacePort"
+  WriteINIStr "$APPDATA\LighthouseCraft\installer.ini" "settings" "defaultServerPort" "$LighthouseServerPort"
+  WriteINIStr "$APPDATA\LighthouseCraft\installer.ini" "settings" "browserName" "$LighthouseBrowser"
 !macroend
 
 !endif
 
 !macro customUnInstall
-  Delete "$APPDATA\Atelier Minecraft\installer.ini"
+  Delete "$APPDATA\LighthouseCraft\installer.ini"
 !macroend
