@@ -7,6 +7,7 @@ import { Wizard } from "./components/Wizard";
 import { ConsoleView } from "./components/ConsoleView";
 import { JavaPanel } from "./components/JavaPanel";
 import { AppSettingsPanel } from "./components/AppSettingsPanel";
+import { ThemePanel } from "./components/ThemePanel";
 
 type View = { name: "list" } | { name: "wizard" } | { name: "console"; id: string };
 
@@ -19,6 +20,7 @@ export default function App() {
   const [javaOpen, setJavaOpen] = useState(false);
   const [appConfig, setAppConfig] = useState<AppConfigResponse | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -81,6 +83,10 @@ export default function App() {
               </span>
             </div>
           )}
+          <button className="btn btn-ghost" onClick={() => setThemeOpen(true)}>
+            <span className="theme-dot" aria-hidden="true" />
+            {t("app.theme")}
+          </button>
           <select
             className="lang-select"
             aria-label={t("app.language")}
@@ -209,6 +215,8 @@ export default function App() {
         </span>
         <a href="mailto:kasparof57@gmail.com">kasparof57@gmail.com</a>
       </footer>
+
+      {themeOpen && <ThemePanel onClose={() => setThemeOpen(false)} />}
 
       {javaOpen && (
         <JavaPanel

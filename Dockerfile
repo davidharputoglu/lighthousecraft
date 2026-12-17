@@ -21,7 +21,7 @@ RUN npm run build
 FROM node:22-bookworm-slim AS runtime
 
 LABEL org.opencontainers.image.title="LighthouseCraft" \
-      org.opencontainers.image.version="0.1.3" \
+      org.opencontainers.image.version="0.1.4" \
       org.opencontainers.image.authors="David HARPUTOGLU (aidé par IA) <kasparof57@gmail.com>" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 

@@ -1,7 +1,7 @@
 {
   "name": "lighthousecraft-desktop",
   "productName": "LighthouseCraft",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "LighthouseCraft — create and manage your Minecraft servers in 7 languages (Windows, Linux, Docker). | Créez et gérez vos serveurs Minecraft en 7 langues (Windows, Linux, Docker). | Minecraft sunucularınızı 7 dilde oluşturun ve yönetin (Windows, Linux, Docker).",
   "homepage": "https://github.com/davidharputoglu/lighthousecraft",

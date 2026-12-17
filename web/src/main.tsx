@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { I18nProvider, type Lang } from "./i18n";
+import { ThemeProvider } from "./theme";
 import "./styles.css";
 
 const LANGS = ["fr", "en", "it", "pt", "es", "tr", "ar"];
@@ -22,7 +23,9 @@ async function boot() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <I18nProvider initialLang={initialLang}>
-        <App />
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
       </I18nProvider>
     </StrictMode>,
   );

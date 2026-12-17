@@ -297,7 +297,7 @@ app.get("/api/servers/:id/logs", (req, res, next) => {
   }
 });
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.3", javaFallback: guessJavaMajor("1.21") }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, version: "0.1.4", javaFallback: guessJavaMajor("1.21") }));
 
 // Production: serve the built React app.
 if (fs.existsSync(WEB_DIST)) {
