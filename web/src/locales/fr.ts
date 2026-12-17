@@ -27,7 +27,7 @@ export const fr = {
   "status.stopped": "Arrêté",
 
   // App shell
-  "app.tagline": "Créez et gérez vos serveurs, en français.",
+  "app.tagline": "Créez et gérez vos serveurs Minecraft.",
   "app.java": "Java : {value}",
   "app.javaNone": "aucun",
   "app.language": "Langue",
