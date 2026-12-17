@@ -1,0 +1,28 @@
+{
+  "name": "atelier-minecraft",
+  "version": "0.1.0",
+  "private": true,
+  "author": "David HARPUTOGLU (aidé par IA) <kasparof57@gmail.com>",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/davidharputoglu/atelier-minecraft",
+  "workspaces": [
+    "server",
+    "web",
+    "desktop"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build && npm --workspace server run build",
+    "build:desktop": "npm run build && npm --workspace desktop run build",
+    "desktop": "npm run build:desktop && npm --workspace desktop run start",
+    "dist:win": "npm run build && npm --workspace desktop run dist:win",
+    "dist:linux": "npm run build && npm --workspace desktop run dist:linux",
+    "start": "npm --workspace server run start",
+    "check": "npm --workspace server run typecheck && npm --workspace web run typecheck && npm --workspace desktop run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,33 @@
+services:
+  atelier-minecraft:
+    build: .
+    image: atelier-minecraft:latest
+    container_name: atelier-minecraft
+    restart: unless-stopped
+    ports:
+      # Interface web. Sans mot de passe : à garder sur le réseau local ou derrière un VPN.
+      - "8787:8787"
+      # Port Minecraft du premier serveur. Ajoutez d'autres lignes pour d'autres serveurs.
+      - "25565:25565/tcp"
+    environment:
+      MC_HOST: 0.0.0.0
+      MC_PORT: 8787
+      MC_DATA_DIR: /data
+    volumes:
+      - atelier-minecraft-data:/data
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  atelier-minecraft-data:
