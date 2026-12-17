@@ -35,13 +35,83 @@ Created by David HARPUTOGLU (with AI assistance). Licensed under **AGPL-3.0-only
 
 ## Download and install
 
-Download the installers from the [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest) page.
+Download the files from the [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest) page. Pick the file that matches your system.
 
-- **Windows x64**: `lighthousecraft-<version>-setup-x64.exe` (installer) or `lighthousecraft-<version>-portable-x64.exe` (portable).
-- **Linux x64**: `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` or `lighthousecraft-<version>-x64.tar.gz`.
-- **Linux custom install (`install.sh`)**: downloads `install.sh` from the release and run `bash install.sh`. The script detects your distribution (Debian/Ubuntu or Fedora/RHEL) and lets you choose the native package (`.deb` or `.rpm`), the AppImage, or the source code install.
+### Windows (x64)
 
-The Windows installer lets you choose the interface language, the server folder, the interface port, the server port and an optional browser hostname. You can change these later in the application settings.
+#### Installer — `lighthousecraft-<version>-setup-x64.exe`
+
+1. Double-click the downloaded `.exe` file.
+2. Follow the wizard. You can choose the interface language, the server folder, the interface port, the server port and an optional browser hostname.
+3. Start LighthouseCraft from the desktop shortcut or the Start menu. You can change these settings later in the application settings.
+
+Automatic updates are supported.
+
+#### Portable version — `lighthousecraft-<version>-portable-x64.exe`
+
+1. Download the file and put it in a folder of your choice.
+2. Double-click it to start the application. No installation is needed.
+
+The portable version does not update automatically.
+
+### Linux (x64)
+
+#### AppImage — `lighthousecraft-<version>-x86_64.AppImage`
+
+```bash
+chmod +x lighthousecraft-<version>-x86_64.AppImage
+./lighthousecraft-<version>-x86_64.AppImage
+```
+
+No installation is needed. On some systems, install FUSE 2 first (`sudo apt install libfuse2` on Debian/Ubuntu or `sudo dnf install fuse-libs` on Fedora) or run `./lighthousecraft-<version>-x86_64.AppImage --appimage-extract-and-run`.
+
+Automatic updates are supported.
+
+#### Debian package — `lighthousecraft-<version>-amd64.deb` (Debian, Ubuntu, Linux Mint and derivatives)
+
+```bash
+sudo apt install ./lighthousecraft-<version>-amd64.deb
+```
+
+Start LighthouseCraft from the applications menu or with `lighthousecraft`.
+
+Automatic updates are supported.
+
+#### RPM package — `lighthousecraft-<version>-x86_64.rpm` (Fedora, RHEL, Rocky Linux, AlmaLinux, openSUSE and derivatives)
+
+```bash
+sudo dnf install ./lighthousecraft-<version>-x86_64.rpm
+```
+
+On openSUSE, use `sudo zypper install ./lighthousecraft-<version>-x86_64.rpm`. Start LighthouseCraft from the applications menu or with `lighthousecraft`.
+
+Automatic updates are supported.
+
+#### Archive — `lighthousecraft-<version>-x64.tar.gz`
+
+```bash
+tar -xzf lighthousecraft-<version>-x64.tar.gz
+cd lighthousecraft-<version>-x64
+./lighthousecraft
+```
+
+No installation is needed. The archive does not update automatically.
+
+### Custom Linux install script — `install.sh`
+
+Download `install.sh` from the release and run:
+
+```bash
+bash install.sh
+```
+
+The script detects your distribution and lets you choose:
+
+- on Debian/Ubuntu and derivatives: `.deb` package, AppImage or source code;
+- on Fedora/RHEL and derivatives: `.rpm` package, AppImage or source code;
+- on other distributions: AppImage or source code.
+
+You can skip the menu with `bash install.sh --type deb`, `--type rpm`, `--type appimage` or `--type source`. Add `--version X.Y.Z` to install a specific version. The source code install needs Node.js 22 or later: it builds the application and creates a `lighthousecraft` command that starts the web interface at <http://127.0.0.1:8787>.
 
 ### Docker
 
@@ -113,13 +183,83 @@ Créée par David HARPUTOGLU (aidé par IA). Publiée sous licence **AGPL-3.0-on
 
 ### Téléchargement et installation
 
-Télécharge les fichiers depuis la page [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest).
+Télécharge les fichiers depuis la page [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest). Choisis le fichier qui correspond à ton système.
 
-- **Windows x64** : `lighthousecraft-<version>-setup-x64.exe` (installateur) ou `lighthousecraft-<version>-portable-x64.exe` (portable).
-- **Linux x64** : `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` ou `lighthousecraft-<version>-x64.tar.gz` .
-- **Installation personnalisée Linux (`install.sh`)** : télécharge `install.sh` depuis la release puis lance `bash install.sh`. Le script détecte ta distribution (Debian/Ubuntu ou Fedora/RHEL) et te propose le paquet natif (`.deb` ou `.rpm`), l'AppImage ou l'installation depuis le code source.
+### Windows (x64)
 
-L'installateur Windows permet de choisir la langue de l'interface, le dossier des serveurs, le port de l'interface, le port des serveurs et un nom de navigateur facultatif. Ces choix se changent ensuite dans les réglages de l'application.
+#### Installateur — `lighthousecraft-<version>-setup-x64.exe`
+
+1. Double-clique sur le fichier `.exe` téléchargé.
+2. Suis l'assistant. Tu peux choisir la langue de l'interface, le dossier des serveurs, le port de l'interface, le port des serveurs et un nom de navigateur facultatif.
+3. Lance LighthouseCraft depuis le raccourci du bureau ou le menu Démarrer. Tu peux changer ces réglages plus tard dans les réglages de l'application.
+
+La mise à jour automatique est prise en charge.
+
+#### Version portable — `lighthousecraft-<version>-portable-x64.exe`
+
+1. Télécharge le fichier et place-le dans un dossier de ton choix.
+2. Double-clique dessus pour lancer l'application. Aucune installation n'est nécessaire.
+
+La version portable ne se met pas à jour automatiquement.
+
+### Linux (x64)
+
+#### AppImage — `lighthousecraft-<version>-x86_64.AppImage`
+
+```bash
+chmod +x lighthousecraft-<version>-x86_64.AppImage
+./lighthousecraft-<version>-x86_64.AppImage
+```
+
+Aucune installation n'est nécessaire. Sur certains systèmes, installe d'abord FUSE 2 (`sudo apt install libfuse2` sur Debian/Ubuntu ou `sudo dnf install fuse-libs` sur Fedora) ou lance `./lighthousecraft-<version>-x86_64.AppImage --appimage-extract-and-run`.
+
+La mise à jour automatique est prise en charge.
+
+#### Paquet Debian — `lighthousecraft-<version>-amd64.deb` (Debian, Ubuntu, Linux Mint et dérivés)
+
+```bash
+sudo apt install ./lighthousecraft-<version>-amd64.deb
+```
+
+Lance LighthouseCraft depuis le menu des applications ou avec la commande `lighthousecraft`.
+
+La mise à jour automatique est prise en charge.
+
+#### Paquet RPM — `lighthousecraft-<version>-x86_64.rpm` (Fedora, RHEL, Rocky Linux, AlmaLinux, openSUSE et dérivés)
+
+```bash
+sudo dnf install ./lighthousecraft-<version>-x86_64.rpm
+```
+
+Sur openSUSE, utilise `sudo zypper install ./lighthousecraft-<version>-x86_64.rpm`. Lance LighthouseCraft depuis le menu des applications ou avec la commande `lighthousecraft`.
+
+La mise à jour automatique est prise en charge.
+
+#### Archive — `lighthousecraft-<version>-x64.tar.gz`
+
+```bash
+tar -xzf lighthousecraft-<version>-x64.tar.gz
+cd lighthousecraft-<version>-x64
+./lighthousecraft
+```
+
+Aucune installation n'est nécessaire. L'archive ne se met pas à jour automatiquement.
+
+### Installation personnalisée Linux — `install.sh`
+
+Télécharge `install.sh` depuis la release puis lance :
+
+```bash
+bash install.sh
+```
+
+Le script détecte ta distribution et te propose :
+
+- sur Debian/Ubuntu et dérivés : le paquet `.deb`, l'AppImage ou le code source ;
+- sur Fedora/RHEL et dérivés : le paquet `.rpm`, l'AppImage ou le code source ;
+- sur les autres distributions : l'AppImage ou le code source.
+
+Tu peux éviter le menu avec `bash install.sh --type deb`, `--type rpm`, `--type appimage` ou `--type source`. Ajoute `--version X.Y.Z` pour installer une version précise. L'installation depuis le code source demande Node.js 22 ou plus récent : elle construit l'application et crée une commande `lighthousecraft` qui lance l'interface web sur <http://127.0.0.1:8787>.
 
 ### Docker
 
@@ -191,13 +331,83 @@ David HARPUTOGLU tarafından (yapay zekâ desteğiyle) geliştirildi. **AGPL-3.0
 
 ### İndirme ve kurulum
 
-Dosyaları [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest) sayfasından indirin.
+Dosyaları [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest) sayfasından indirin. Sisteminize uygun dosyayı seçin.
 
-- **Windows x64**: `lighthousecraft-<version>-setup-x64.exe` (kurulum) veya `lighthousecraft-<version>-portable-x64.exe` (taşınabilir).
-- **Linux x64** : `lighthousecraft-<version>-x86_64.AppImage` , `lighthousecraft-<version>-amd64.deb` , `lighthousecraft-<version>-x86_64.rpm` veya `lighthousecraft-<version>-x64.tar.gz` .
-- **Linux özel kurulum (`install.sh`)** : sürümden `install.sh` dosyasını indirin ve `bash install.sh` komutunu çalıştırın. Betik dağıtımınızı algılar (Debian/Ubuntu veya Fedora/RHEL) ve size yerel paketi (`.deb` veya `.rpm`), AppImage'ı ya da kaynak koddan kurulumu sunar.
+### Windows (x64)
 
-Windows kurulumu; arayüz dilini, sunucu klasörünü, arayüz portunu, sunucu portunu ve isteğe bağlı tarayıcı alan adını seçmenizi sağlar. Bu ayarları daha sonra uygulama ayarlarından değiştirebilirsiniz.
+#### Kurulum — `lighthousecraft-<version>-setup-x64.exe`
+
+1. İndirilen `.exe` dosyasına çift tıklayın.
+2. Sihirbazı izleyin. Arayüz dilini, sunucu klasörünü, arayüz portunu, sunucu portunu ve isteğe bağlı tarayıcı alan adını seçebilirsiniz.
+3. LighthouseCraft'ı masaüstü kısayolundan veya Başlat menüsünden başlatın. Bu ayarları daha sonra uygulama ayarlarından değiştirebilirsiniz.
+
+Otomatik güncelleme desteklenir.
+
+#### Taşınabilir sürüm — `lighthousecraft-<version>-portable-x64.exe`
+
+1. Dosyayı indirin ve istediğiniz bir klasöre koyun.
+2. Uygulamayı başlatmak için çift tıklayın. Kurulum gerekmez.
+
+Taşınabilir sürüm otomatik güncellenmez.
+
+### Linux (x64)
+
+#### AppImage — `lighthousecraft-<version>-x86_64.AppImage`
+
+```bash
+chmod +x lighthousecraft-<version>-x86_64.AppImage
+./lighthousecraft-<version>-x86_64.AppImage
+```
+
+Kurulum gerekmez. Bazı sistemlerde önce FUSE 2 kurun (`sudo apt install libfuse2` Debian/Ubuntu'da veya `sudo dnf install fuse-libs` Fedora'da) ya da `./lighthousecraft-<version>-x86_64.AppImage --appimage-extract-and-run` komutunu çalıştırın.
+
+Otomatik güncelleme desteklenir.
+
+#### Debian paketi — `lighthousecraft-<version>-amd64.deb` (Debian, Ubuntu, Linux Mint ve türevleri)
+
+```bash
+sudo apt install ./lighthousecraft-<version>-amd64.deb
+```
+
+LighthouseCraft'ı uygulamalar menüsünden veya `lighthousecraft` komutuyla başlatın.
+
+Otomatik güncelleme desteklenir.
+
+#### RPM paketi — `lighthousecraft-<version>-x86_64.rpm` (Fedora, RHEL, Rocky Linux, AlmaLinux, openSUSE ve türevleri)
+
+```bash
+sudo dnf install ./lighthousecraft-<version>-x86_64.rpm
+```
+
+openSUSE'de `sudo zypper install ./lighthousecraft-<version>-x86_64.rpm` komutunu kullanın. LighthouseCraft'ı uygulamalar menüsünden veya `lighthousecraft` komutuyla başlatın.
+
+Otomatik güncelleme desteklenir.
+
+#### Arşiv — `lighthousecraft-<version>-x64.tar.gz`
+
+```bash
+tar -xzf lighthousecraft-<version>-x64.tar.gz
+cd lighthousecraft-<version>-x64
+./lighthousecraft
+```
+
+Kurulum gerekmez. Arşiv otomatik güncellenmez.
+
+### Linux özel kurulum betiği — `install.sh`
+
+Sürümden `install.sh` dosyasını indirin ve çalıştırın:
+
+```bash
+bash install.sh
+```
+
+Betik dağıtımınızı algılar ve size seçenekler sunar:
+
+- Debian/Ubuntu ve türevlerinde: `.deb` paketi, AppImage veya kaynak kodu;
+- Fedora/RHEL ve türevlerinde: `.rpm` paketi, AppImage veya kaynak kodu;
+- diğer dağıtımlarda: AppImage veya kaynak kodu.
+
+Menüyü atlamak için `bash install.sh --type deb`, `--type rpm`, `--type appimage` veya `--type source` kullanın. Belirli bir sürümü kurmak için `--version X.Y.Z` ekleyin. Kaynak koddan kurulum Node.js 22 veya üstünü gerektirir: uygulamayı derler ve web arayüzünü <http://127.0.0.1:8787> adresinde başlatan bir `lighthousecraft` komutu oluşturur.
 
 ### Docker
 
