@@ -39,6 +39,7 @@ Download the installers from the [Releases](https://github.com/davidharputoglu/l
 
 - **Windows x64**: `lighthousecraft-<version>-setup-x64.exe` (installer) or `lighthousecraft-<version>-portable-x64.exe` (portable).
 - **Linux x64**: `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` or `lighthousecraft-<version>-x64.tar.gz`.
+- **Linux custom install (`install.sh`)**: downloads `install.sh` from the release and run `bash install.sh`. The script detects your distribution (Debian/Ubuntu or Fedora/RHEL) and lets you choose the native package (`.deb` or `.rpm`), the AppImage, or the source code install.
 
 The Windows installer lets you choose the interface language, the server folder, the interface port, the server port and an optional browser hostname. You can change these later in the application settings.
 
@@ -115,7 +116,8 @@ Créée par David HARPUTOGLU (aidé par IA). Publiée sous licence **AGPL-3.0-on
 Télécharge les fichiers depuis la page [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest).
 
 - **Windows x64** : `lighthousecraft-<version>-setup-x64.exe` (installateur) ou `lighthousecraft-<version>-portable-x64.exe` (portable).
-- **Linux x64** : `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` ou `lighthousecraft-<version>-x64.tar.gz`.
+- **Linux x64** : `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` ou `lighthousecraft-<version>-x64.tar.gz` .
+- **Installation personnalisée Linux (`install.sh`)** : télécharge `install.sh` depuis la release puis lance `bash install.sh`. Le script détecte ta distribution (Debian/Ubuntu ou Fedora/RHEL) et te propose le paquet natif (`.deb` ou `.rpm`), l'AppImage ou l'installation depuis le code source.
 
 L'installateur Windows permet de choisir la langue de l'interface, le dossier des serveurs, le port de l'interface, le port des serveurs et un nom de navigateur facultatif. Ces choix se changent ensuite dans les réglages de l'application.
 
@@ -192,7 +194,8 @@ David HARPUTOGLU tarafından (yapay zekâ desteğiyle) geliştirildi. **AGPL-3.0
 Dosyaları [Releases](https://github.com/davidharputoglu/lighthousecraft/releases/latest) sayfasından indirin.
 
 - **Windows x64**: `lighthousecraft-<version>-setup-x64.exe` (kurulum) veya `lighthousecraft-<version>-portable-x64.exe` (taşınabilir).
-- **Linux x64**: `lighthousecraft-<version>-x86_64.AppImage`, `lighthousecraft-<version>-amd64.deb`, `lighthousecraft-<version>-x86_64.rpm` veya `lighthousecraft-<version>-x64.tar.gz`.
+- **Linux x64** : `lighthousecraft-<version>-x86_64.AppImage` , `lighthousecraft-<version>-amd64.deb` , `lighthousecraft-<version>-x86_64.rpm` veya `lighthousecraft-<version>-x64.tar.gz` .
+- **Linux özel kurulum (`install.sh`)** : sürümden `install.sh` dosyasını indirin ve `bash install.sh` komutunu çalıştırın. Betik dağıtımınızı algılar (Debian/Ubuntu veya Fedora/RHEL) ve size yerel paketi (`.deb` veya `.rpm`), AppImage'ı ya da kaynak koddan kurulumu sunar.
 
 Windows kurulumu; arayüz dilini, sunucu klasörünü, arayüz portunu, sunucu portunu ve isteğe bağlı tarayıcı alan adını seçmenizi sağlar. Bu ayarları daha sonra uygulama ayarlarından değiştirebilirsiniz.
 
