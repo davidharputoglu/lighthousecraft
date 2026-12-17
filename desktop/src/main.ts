@@ -3,6 +3,7 @@
  * Starts the local server (bundled in one file), then shows the interface in a native window.
  */
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { autoUpdater } from "electron-updater";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -11,6 +12,53 @@ import { pathToFileURL } from "node:url";
 const APP_NAME = "LighthouseCraft";
 const SMOKE = process.env.LIGHTHOUSECRAFT_SMOKE_TEST === "1";
 const LANGUAGES = ["", "fr", "en", "it", "pt", "es", "tr", "ar"];
+
+type UiLang = "fr" | "en" | "it" | "pt" | "es" | "tr" | "ar";
+
+const UPDATE_TEXT: Record<UiLang, { ready: (version: string) => string; detail: string; restart: string; later: string }> = {
+  fr: {
+    ready: (version) => `LighthouseCraft ${version} est prêt à être installé.`,
+    detail: "L'application va redémarrer pour installer la mise à jour. Tes serveurs seront arrêtés.",
+    restart: "Redémarrer maintenant",
+    later: "Plus tard",
+  },
+  en: {
+    ready: (version) => `LighthouseCraft ${version} is ready to install.`,
+    detail: "The application will restart to install the update. Your servers will be stopped.",
+    restart: "Restart now",
+    later: "Later",
+  },
+  it: {
+    ready: (version) => `LighthouseCraft ${version} è pronto per l'installazione.`,
+    detail: "L'applicazione si riavvierà per installare l'aggiornamento. I tuoi server verranno arrestati.",
+    restart: "Riavvia ora",
+    later: "Più tardi",
+  },
+  pt: {
+    ready: (version) => `LighthouseCraft ${version} está pronto para instalar.`,
+    detail: "A aplicação vai reiniciar para instalar a atualização. Os seus servidores serão parados.",
+    restart: "Reiniciar agora",
+    later: "Mais tarde",
+  },
+  es: {
+    ready: (version) => `LighthouseCraft ${version} está listo para instalarse.`,
+    detail: "La aplicación se reiniciará para instalar la actualización. Tus servidores se detendrán.",
+    restart: "Reiniciar ahora",
+    later: "Más tarde",
+  },
+  tr: {
+    ready: (version) => `LighthouseCraft ${version} yüklenmeye hazır.`,
+    detail: "Uygulama güncellemeyi yüklemek için yeniden başlatılacak. Sunucularınız durdurulacak.",
+    restart: "Şimdi yeniden başlat",
+    later: "Daha sonra",
+  },
+  ar: {
+    ready: (version) => `LighthouseCraft ${version} جاهز للتثبيت.`,
+    detail: "ستُعاد تهيئة التطبيق لتثبيت التحديث. سيتم إيقاف خوادمك.",
+    restart: "إعادة التشغيل الآن",
+    later: "لاحقاً",
+  },
+};
 
 app.setName(APP_NAME);
 
@@ -35,6 +83,8 @@ const DEFAULT_CONFIG: DesktopConfig = {
 let mainWindow: BrowserWindow | null = null;
 let serverApi: ServerApi | null = null;
 let quitting = false;
+let installingUpdate = false;
+let promptedUpdateVersion: string | null = null;
 
 function configDir(): string {
   return process.env.LIGHTHOUSECRAFT_CONFIG_DIR ? path.resolve(process.env.LIGHTHOUSECRAFT_CONFIG_DIR) : app.getPath("userData");
@@ -175,6 +225,93 @@ function resolveIcon(): string {
     : path.join(__dirname, "..", "resources", "icon.png");
 }
 
+function updateLanguage(): UiLang {
+  const configured = loadDesktopConfig(configDir()).language.toLowerCase();
+  const candidate = configured || app.getLocale().toLowerCase().split("-")[0];
+  return candidate in UPDATE_TEXT ? (candidate as UiLang) : "fr";
+}
+
+/** Windows NSIS, Linux AppImage and Linux deb/rpm/pacman packages can update automatically. */
+function canAutoUpdate(): boolean {
+  if (!app.isPackaged) return false;
+  if (process.platform === "win32") return !process.env.PORTABLE_EXECUTABLE_DIR;
+  if (process.platform === "linux") {
+    if (process.env.APPIMAGE) return true;
+    try {
+      const type = fs.readFileSync(path.join(process.resourcesPath, "package-type"), "utf8").trim();
+      return type === "deb" || type === "rpm" || type === "pacman";
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+async function installUpdate(): Promise<void> {
+  installingUpdate = true;
+  try {
+    await stopServer();
+  } catch {
+    /* install the update even if the local server did not stop cleanly */
+  }
+  quitting = true;
+  autoUpdater.quitAndInstall(false, true);
+  const timer = setTimeout(() => {
+    installingUpdate = false;
+  }, 120_000);
+  timer.unref();
+}
+
+async function promptInstallUpdate(version: string): Promise<void> {
+  if (!mainWindow || promptedUpdateVersion === version) return;
+  promptedUpdateVersion = version;
+  const text = UPDATE_TEXT[updateLanguage()];
+  const result = await dialog.showMessageBox(mainWindow, {
+    type: "info",
+    title: APP_NAME,
+    message: text.ready(version),
+    detail: text.detail,
+    buttons: [text.restart, text.later],
+    defaultId: 0,
+    cancelId: 1,
+    noLink: true,
+  });
+  if (result.response === 0) void installUpdate();
+}
+
+function setupAutoUpdater(): void {
+  if (SMOKE || !canAutoUpdate()) return;
+  autoUpdater.logger = {
+    info: (message?: unknown) => console.log("[maj]", message),
+    warn: (message?: unknown) => console.warn("[maj]", message),
+    error: (message?: unknown) => console.error("[maj]", message),
+    debug: (message?: unknown) => console.log("[maj]", message),
+  };
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.on("error", (error) => {
+    console.warn("[maj] Erreur :", error instanceof Error ? error.message : String(error));
+  });
+  autoUpdater.on("update-available", (info) => {
+    console.log(`[maj] Version ${info.version} trouvée, téléchargement.`);
+  });
+  autoUpdater.on("update-not-available", () => {
+    console.log("[maj] L'application est à jour.");
+  });
+  autoUpdater.on("update-downloaded", (info) => {
+    console.log(`[maj] Version ${info.version} téléchargée.`);
+    void promptInstallUpdate(info.version);
+  });
+  const check = () => {
+    void autoUpdater.checkForUpdates().catch((error: unknown) => {
+      console.warn("[maj] Vérification impossible :", error instanceof Error ? error.message : String(error));
+    });
+  };
+  setTimeout(check, 10_000);
+  setInterval(check, 6 * 60 * 60 * 1000);
+}
+
 async function startServer(): Promise<string> {
   const { serverEntry, webDist } = resolveFiles();
   const dir = configDir();
@@ -298,6 +435,7 @@ async function stopServer() {
 }
 
 app.on("before-quit", (event) => {
+  if (installingUpdate) return;
   if (quitting) {
     event.preventDefault();
     return;
@@ -329,6 +467,7 @@ if (!gotLock) {
       registerIpc();
       const url = await startServer();
       createWindow(url);
+      setupAutoUpdater();
       if (SMOKE) {
         let exitCode = 0;
         try {

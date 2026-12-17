@@ -6,6 +6,13 @@ module.exports = {
   appId: "fr.harputoglu.lighthousecraft",
   productName: "LighthouseCraft",
   copyright: "Copyright © 2026 David HARPUTOGLU (aidé par IA)",
+  publish: [
+    {
+      provider: "github",
+      owner: "davidharputoglu",
+      repo: "lighthousecraft",
+    },
+  ],
   artifactName: "lighthousecraft-${version}-${arch}.${ext}",
   beforeBuild: async () => false,
   directories: {

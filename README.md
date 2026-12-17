@@ -29,6 +29,7 @@ Created by David HARPUTOGLU (with AI assistance). Licensed under **AGPL-3.0-only
 - Plugin browser powered by Modrinth.
 - Interface in 7 languages: ‏Français, English, Italiano, Português, Español, Türkçe and ‏العربية (with RTL layout).
 - Windows installer (setup and portable), Linux packages (AppImage, deb, rpm, tar.gz) and Docker image.
+- Automatic updates from GitHub Releases: Windows installer, Linux AppImage, Ubuntu deb and Fedora rpm (the portable version and the tar.gz archive do not update automatically).
 - Local web interface with optional custom hostname for the browser.
 - Desktop app settings: interface language, server folder, interface port, server port and browser name.
 
@@ -105,6 +106,7 @@ Créée par David HARPUTOGLU (aidé par IA). Publiée sous licence **AGPL-3.0-on
 - Catalogue de plugins alimenté par Modrinth.
 - Interface en 7 langues : français, anglais, italien, portugais, espagnol, turc et arabe (avec mise en page de droite à gauche).
 - Installateur Windows (installation et portable), paquets Linux (AppImage, deb, rpm, tar.gz) et image Docker.
+- Mise à jour automatique depuis GitHub Releases : installateur Windows, AppImage Linux, paquet deb Ubuntu et paquet rpm Fedora (la version portable et l'archive tar.gz ne se mettent pas à jour automatiquement).
 - Interface web locale, avec un nom personnalisé possible pour le navigateur.
 - Réglages de l'application : langue, dossier des serveurs, port de l'interface, port des serveurs et nom du navigateur.
 
@@ -181,6 +183,7 @@ David HARPUTOGLU tarafından (yapay zekâ desteğiyle) geliştirildi. **AGPL-3.0
 - Modrinth üzerinden eklenti tarayıcısı.
 - 7 dilde arayüz: Türkçe, Fransızca, İngilizce, İtalyanca, Portekizce, İspanyolca ve Arapça (sağdan sola düzen ile).
 - Windows kurulum dosyası (kurulum ve taşınabilir), Linux paketleri (AppImage, deb, rpm, tar.gz) ve Docker imajı.
+- GitHub Releases üzerinden otomatik güncelleme: Windows kurulumu, Linux AppImage, Ubuntu deb ve Fedora rpm (taşınabilir sürüm ve tar.gz arşivi otomatik güncellenmez).
 - Yerel web arayüzü; tarayıcı için isteğe bağlı özel alan adı.
 - Uygulama ayarları: arayüz dili, sunucu klasörü, arayüz portu, sunucu portu ve tarayıcı adı.
 
