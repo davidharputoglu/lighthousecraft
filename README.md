@@ -18,14 +18,14 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#français">Français</a> · <a href="#türkçe">Türkçe</a>
+  <a href="#english">🇬🇧 English</a> · <a href="#français">🇫🇷 Français</a> · <a href="#türkçe">🇹🇷 Türkçe</a>
 </p>
 
 ---
 
 <a name="english"></a>
 
-## English
+<h2 align="center">🇬🇧 English</h2>
 
 LighthouseCraft is a desktop and web application that creates and manages your own Minecraft servers (Vanilla, Paper, Purpur, Folia, Fabric, Quilt, Forge, NeoForge and proxies such as Velocity, Waterfall and BungeeCord), plus Bedrock Dedicated Server on Windows and Linux. It downloads the official server files for you, starts and stops the server, shows the live console, edits settings, and manages players and plugins.
 
@@ -42,7 +42,7 @@ Created by David HARPUTOGLU (with AI assistance). Licensed under **AGPL-3.0-only
 - **Settings editor** for `server.properties`, memory and JVM arguments.
 - **Whitelist and operator management**.
 - **Plugin browser** powered by Modrinth.
-- **Interface in 7 languages**: ‏Français, English, Italiano, Português, Español, Türkçe and ‏العربية (with RTL layout).
+- **Interface in 7 languages**: 🇫🇷 Français, 🇬🇧 English, 🇮🇹 Italiano, 🇵🇹 Português, 🇪🇸 Español, 🇹🇷 Türkçe and 🇸🇦 العربية (with RTL layout).
 - **Windows installer** (setup and portable), **Linux packages** (AppImage, deb, rpm, tar.gz) and **Docker image**.
 - **Automatic updates** from GitHub Releases: Windows installer, Linux AppImage, Ubuntu deb and Fedora rpm (the portable version and the tar.gz archive do not update automatically).
 - **Local web interface** with optional custom hostname for the browser.
@@ -225,7 +225,7 @@ Créée par David HARPUTOGLU (aidé par IA). Publiée sous licence **AGPL-3.0-on
 - **Modification de `server.properties`**, de la mémoire et des arguments Java.
 - **Gestion de la liste blanche et des opérateurs**.
 - **Catalogue de plugins** alimenté par Modrinth.
-- **Interface en 7 langues** : français, anglais, italien, portugais, espagnol, turc et arabe (avec mise en page de droite à gauche).
+- **Interface en 7 langues** : 🇫🇷 français, 🇬🇧 anglais, 🇮🇹 italien, 🇵🇹 portugais, 🇪🇸 espagnol, 🇹🇷 turc et 🇸🇦 arabe (avec mise en page de droite à gauche).
 - **Installateur Windows** (installation et portable), **paquets Linux** (AppImage, deb, rpm, tar.gz) et **image Docker**.
 - **Mise à jour automatique** depuis GitHub Releases : installateur Windows, AppImage Linux, paquet deb Ubuntu et paquet rpm Fedora (la version portable et l'archive tar.gz ne se mettent pas à jour automatiquement).
 - **Interface web locale**, avec un nom personnalisé possible pour le navigateur.
@@ -408,7 +408,7 @@ David HARPUTOGLU tarafından (yapay zekâ desteğiyle) geliştirildi. **AGPL-3.0
 - **`server.properties`**, bellek ve JVM bağımsız değişkenlerini düzenleme.
 - **Beyaz liste ve operatör yönetimi**.
 - **Modrinth üzerinden eklenti tarayıcısı**.
-- **7 dilde arayüz**: Türkçe, Fransızca, İngilizce, İtalyanca, Portekizce, İspanyolca ve Arapça (sağdan sola düzen ile).
+- **7 dilde arayüz**: 🇹🇷 Türkçe, 🇫🇷 Fransızca, 🇬🇧 İngilizce, 🇮🇹 İtalyanca, 🇵🇹 Portekizce, 🇪🇸 İspanyolca ve 🇸🇦 Arapça (sağdan sola düzen ile).
 - **Windows kurulum dosyası** (kurulum ve taşınabilir), **Linux paketleri** (AppImage, deb, rpm, tar.gz) ve **Docker imajı**.
 - **GitHub Releases üzerinden otomatik güncelleme**: Windows kurulumu, Linux AppImage, Ubuntu deb ve Fedora rpm (taşınabilir sürüm ve tar.gz arşivi otomatik güncellenmez).
 - **Yerel web arayüzü**; tarayıcı için isteğe bağlı özel alan adı.
