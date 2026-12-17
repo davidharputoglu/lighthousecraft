@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="web/public/logo.png" alt="LighthouseCraft logo" width="180" />
+</p>
+
 # LighthouseCraft
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
