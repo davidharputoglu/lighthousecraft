@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-export type BuiltinThemeId =
+export type ClassicThemeId =
   | "turquoise"
   | "aquamarine"
   | "dark"
@@ -9,6 +9,10 @@ export type BuiltinThemeId =
   | "ocean"
   | "sunset"
   | "violet";
+
+export type TeamThemeId = `team-${string}`;
+export type BuiltinThemeId = ClassicThemeId | TeamThemeId;
+export type ThemeCategory = "classic" | "national" | "football" | "basketball";
 
 export type ThemePalette = {
   id: string;
@@ -19,18 +23,62 @@ export type ThemePalette = {
   text: string;
 };
 
-export type BuiltinTheme = ThemePalette & { id: BuiltinThemeId };
+export type BuiltinTheme = ThemePalette & {
+  id: BuiltinThemeId;
+  category: ThemeCategory;
+  /** Proper name for team themes (same in every language). Classic themes use translation keys. */
+  name?: string;
+};
 export type CustomTheme = ThemePalette & { name: string };
 
 export const BUILTIN_THEMES: BuiltinTheme[] = [
-  { id: "turquoise", accent: "#2dd4bf", accent2: "#38bdf8", bg: "#070c12", panel: "#111a25", text: "#e8eff6" },
-  { id: "aquamarine", accent: "#7fffd4", accent2: "#2dd4bf", bg: "#041411", panel: "#0a211d", text: "#eafff8" },
-  { id: "dark", accent: "#60a5fa", accent2: "#818cf8", bg: "#10141b", panel: "#1a202b", text: "#e6eaf0" },
-  { id: "black", accent: "#a78bfa", accent2: "#f0abfc", bg: "#000000", panel: "#0b0b0e", text: "#f5f5f7" },
-  { id: "emerald", accent: "#34d399", accent2: "#a3e635", bg: "#06140f", panel: "#0c221a", text: "#e9f9f1" },
-  { id: "ocean", accent: "#38bdf8", accent2: "#6366f1", bg: "#060d1b", panel: "#0e1a30", text: "#e7f1ff" },
-  { id: "sunset", accent: "#fb923c", accent2: "#f472b6", bg: "#150b10", panel: "#25151c", text: "#fdeee6" },
-  { id: "violet", accent: "#c084fc", accent2: "#f472b6", bg: "#100a18", panel: "#1d1229", text: "#f2eaff" },
+  // Classic themes
+  { id: "turquoise", category: "classic", accent: "#2dd4bf", accent2: "#38bdf8", bg: "#070c12", panel: "#111a25", text: "#e8eff6" },
+  { id: "aquamarine", category: "classic", accent: "#7fffd4", accent2: "#2dd4bf", bg: "#041411", panel: "#0a211d", text: "#eafff8" },
+  { id: "dark", category: "classic", accent: "#60a5fa", accent2: "#818cf8", bg: "#10141b", panel: "#1a202b", text: "#e6eaf0" },
+  { id: "black", category: "classic", accent: "#a78bfa", accent2: "#f0abfc", bg: "#000000", panel: "#0b0b0e", text: "#f5f5f7" },
+  { id: "emerald", category: "classic", accent: "#34d399", accent2: "#a3e635", bg: "#06140f", panel: "#0c221a", text: "#e9f9f1" },
+  { id: "ocean", category: "classic", accent: "#38bdf8", accent2: "#6366f1", bg: "#060d1b", panel: "#0e1a30", text: "#e7f1ff" },
+  { id: "sunset", category: "classic", accent: "#fb923c", accent2: "#f472b6", bg: "#150b10", panel: "#25151c", text: "#fdeee6" },
+  { id: "violet", category: "classic", accent: "#c084fc", accent2: "#f472b6", bg: "#100a18", panel: "#1d1229", text: "#f2eaff" },
+
+  // National team
+  { id: "team-turkiye", category: "national", name: "Türkiye", accent: "#e30a17", accent2: "#ffffff", bg: "#140406", panel: "#240a0d", text: "#fdf2f2" },
+
+  // Football — Süper Lig
+  { id: "team-galatasaray", category: "football", name: "Galatasaray", accent: "#e11d48", accent2: "#fdb912", bg: "#13060a", panel: "#230d13", text: "#f8f1f2" },
+  { id: "team-fenerbahce", category: "football", name: "Fenerbahçe", accent: "#facc15", accent2: "#60a5fa", bg: "#071021", panel: "#0f1d3a", text: "#f1f6fd" },
+  { id: "team-besiktas", category: "football", name: "Beşiktaş", accent: "#e5e7eb", accent2: "#9ca3af", bg: "#08080a", panel: "#141417", text: "#f5f5f5" },
+  { id: "team-trabzonspor", category: "football", name: "Trabzonspor", accent: "#c42b57", accent2: "#75b7e5", bg: "#13060b", panel: "#230c15", text: "#f9eef2" },
+  { id: "team-samsunspor", category: "football", name: "Samsunspor", accent: "#e11d2e", accent2: "#f1f5f9", bg: "#140406", panel: "#250a0e", text: "#fdf2f3" },
+  { id: "team-basaksehir", category: "football", name: "İstanbul Başakşehir", accent: "#ff6a00", accent2: "#3b82f6", bg: "#080d18", panel: "#111a2c", text: "#eff5fd" },
+  { id: "team-goztepe", category: "football", name: "Göztepe", accent: "#facc15", accent2: "#e11d48", bg: "#130b04", panel: "#23150a", text: "#fbf4ee" },
+  { id: "team-rizespor", category: "football", name: "Çaykur Rizespor", accent: "#4f7cff", accent2: "#73c944", bg: "#070d14", panel: "#0f1a26", text: "#eef6fb" },
+  { id: "team-konyaspor", category: "football", name: "Konyaspor", accent: "#16a34a", accent2: "#ffffff", bg: "#05110a", panel: "#0c2114", text: "#effaf2" },
+  { id: "team-kocaelispor", category: "football", name: "Kocaelispor", accent: "#22c55e", accent2: "#cbd5e1", bg: "#050d09", panel: "#0b1a11", text: "#effaf3" },
+  { id: "team-kayserispor", category: "football", name: "Kayserispor", accent: "#fbbf24", accent2: "#ef4444", bg: "#150c04", panel: "#26160a", text: "#fdf5e9" },
+  { id: "team-antalyaspor", category: "football", name: "Antalyaspor", accent: "#ef233c", accent2: "#ffffff", bg: "#140507", panel: "#250b0f", text: "#fdf2f3" },
+  { id: "team-alanyaspor", category: "football", name: "Alanyaspor", accent: "#f97316", accent2: "#22c55e", bg: "#120c05", panel: "#21160b", text: "#fdf6ee" },
+  { id: "team-gaziantep", category: "football", name: "Gaziantep FK", accent: "#e73037", accent2: "#cbd5e1", bg: "#100607", panel: "#1e0c0e", text: "#faf0f1" },
+  { id: "team-kasimpasa", category: "football", name: "Kasımpaşa", accent: "#3b82f6", accent2: "#ffffff", bg: "#070b14", panel: "#0e1626", text: "#eff4fc" },
+  { id: "team-genclerbirligi", category: "football", name: "Gençlerbirliği", accent: "#e00712", accent2: "#d6b48a", bg: "#0c0a09", panel: "#171311", text: "#f7f2ed" },
+  { id: "team-karagumruk", category: "football", name: "Fatih Karagümrük", accent: "#ee2e24", accent2: "#cbd5e1", bg: "#100607", panel: "#1e0c0e", text: "#faf0f1" },
+  { id: "team-eyupspor", category: "football", name: "Eyüpspor", accent: "#8b5cf6", accent2: "#ffd800", bg: "#0d0814", panel: "#1a1026", text: "#f5f0fc" },
+  { id: "team-bursaspor", category: "football", name: "Bursaspor", accent: "#12a150", accent2: "#ffffff", bg: "#05120a", panel: "#0b2114", text: "#effaf3" },
+  { id: "team-sivasspor", category: "football", name: "Sivasspor", accent: "#e11d48", accent2: "#ffffff", bg: "#120609", panel: "#210c12", text: "#fbf0f3" },
+
+  // Basketball — Basketbol Süper Ligi (clubs already listed above keep the same theme)
+  { id: "team-anadolu-efes", category: "basketball", name: "Anadolu Efes", accent: "#00a9e0", accent2: "#e12319", bg: "#050a12", panel: "#0b1524", text: "#eef5fc" },
+  { id: "team-bahcesehir", category: "basketball", name: "Bahçeşehir Koleji", accent: "#e11d48", accent2: "#4f74e0", bg: "#0b0814", panel: "#161026", text: "#f4effa" },
+  { id: "team-turk-telekom", category: "basketball", name: "Türk Telekom", accent: "#0ea5e9", accent2: "#ffffff", bg: "#06101a", panel: "#0c1e30", text: "#eef7fd" },
+  { id: "team-tofas", category: "basketball", name: "Tofaş", accent: "#2563eb", accent2: "#22c55e", bg: "#060d14", panel: "#0d1a26", text: "#eff6fc" },
+  { id: "team-karsiyaka", category: "basketball", name: "Pınar Karşıyaka", accent: "#0f9d6a", accent2: "#ed171f", bg: "#0a0f0c", panel: "#12201a", text: "#f0f9f4" },
+  { id: "team-petkimspor", category: "basketball", name: "Aliağa Petkimspor", accent: "#ed0033", accent2: "#ffffff", bg: "#140507", panel: "#240b10", text: "#fdf2f3" },
+  { id: "team-manisa-basket", category: "basketball", name: "Manisa Basket", accent: "#e11d48", accent2: "#cbd5e1", bg: "#0f090a", panel: "#1c1113", text: "#f9f1f2" },
+  { id: "team-denizli-basket", category: "basketball", name: "Denizli Basket", accent: "#16a34a", accent2: "#94a3b8", bg: "#06100b", panel: "#0c1c13", text: "#effaf3" },
+  { id: "team-mersin-spor", category: "basketball", name: "Mersin Spor", accent: "#facc15", accent2: "#94a3b8", bg: "#100d05", panel: "#1d180a", text: "#fbf7ea" },
+  { id: "team-buyukcekmece", category: "basketball", name: "ONVO Büyükçekmece", accent: "#2563eb", accent2: "#ffffff", bg: "#070c16", panel: "#0f1728", text: "#eff4fc" },
+  { id: "team-erokspor", category: "basketball", name: "Esenler Erokspor", accent: "#f4ec00", accent2: "#16a34a", bg: "#0b0e05", panel: "#151a0b", text: "#f8f9ec" },
 ];
 
 export const DEFAULT_THEME_ID: BuiltinThemeId = "turquoise";
@@ -89,9 +137,20 @@ function luminance(hex: string): number {
   return 0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2]);
 }
 
-/** Text color that stays readable on the accent color (buttons). */
-function contrastText(bgHex: string): string {
-  return luminance(bgHex) > 0.42 ? "#05222b" : "#f8fcff";
+function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const lighter = Math.max(la, lb);
+  const darker = Math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Text color that stays readable on the accent gradient (buttons). */
+function contrastText(accent: string, accent2: string): string {
+  const dark = "#05222b";
+  const light = "#f8fcff";
+  const score = (foreground: string) => Math.min(contrastRatio(foreground, accent), contrastRatio(foreground, accent2));
+  return score(dark) >= score(light) ? dark : light;
 }
 
 export function applyTheme(theme: ThemePalette): void {
@@ -121,7 +180,7 @@ export function applyTheme(theme: ThemePalette): void {
   set("--accent-soft", rgba(theme.accent, 0.13));
   set("--accent-line", rgba(theme.accent, 0.4));
   set("--accent-dark", mix(theme.accent, "#000000", 0.38));
-  set("--on-accent", contrastText(theme.accent));
+  set("--on-accent", contrastText(theme.accent, theme.accent2));
   set("--ring", rgba(theme.accent2, 0.2));
   root.dataset.theme = theme.id;
 }

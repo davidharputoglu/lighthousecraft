@@ -547,4 +547,7 @@ export const ar: Record<MessageKey, string> = {
   "theme.preset.ocean": "محيط",
   "theme.preset.sunset": "غروب الشمس",
   "theme.preset.violet": "بنفسجي",
+  "theme.nationalTitle": "المنتخبات الوطنية",
+  "theme.footballTitle": "كرة القدم — الدوري التركي الممتاز",
+  "theme.basketballTitle": "كرة السلة — الدوري التركي الممتاز",
 };

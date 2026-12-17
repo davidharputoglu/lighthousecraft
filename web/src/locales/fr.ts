@@ -556,6 +556,9 @@ export const fr = {
   "theme.preset.ocean": "Océan",
   "theme.preset.sunset": "Coucher de soleil",
   "theme.preset.violet": "Violet",
+  "theme.nationalTitle": "Équipes nationales",
+  "theme.footballTitle": "Football — Süper Lig",
+  "theme.basketballTitle": "Basket — Basketbol Süper Ligi",
 } as const;
 
 export type MessageKey = keyof typeof fr;

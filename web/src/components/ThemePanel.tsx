@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useI18n, type MessageKey } from "../i18n";
-import { BUILTIN_THEMES, useTheme, type BuiltinTheme, type CustomTheme, type CustomColors } from "../theme";
+import {
+  BUILTIN_THEMES,
+  useTheme,
+  type BuiltinTheme,
+  type CustomTheme,
+  type CustomColors,
+  type ThemeCategory,
+} from "../theme";
 
 type Props = {
   onClose: () => void;
@@ -96,6 +103,36 @@ export function ThemePanel({ onClose }: Props) {
     );
   }
 
+  function builtinName(preset: BuiltinTheme): string {
+    return preset.name ?? t(`theme.preset.${preset.id}` as MessageKey);
+  }
+
+  function presetSection(title: string, category: ThemeCategory) {
+    const presets = BUILTIN_THEMES.filter((preset) => preset.category === category);
+    if (presets.length === 0) return null;
+    return (
+      <section className="theme-section" key={category}>
+        <h3>{title}</h3>
+        <div className="theme-grid">
+          {presets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={theme.id === preset.id ? "theme-card active" : "theme-card"}
+              onClick={() => chooseBuiltin(preset)}
+            >
+              {previewSwatches(preset)}
+              <span className="theme-name">
+                <span>{builtinName(preset)}</span>
+                {theme.id === preset.id && <span className="theme-check">✓</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal modal-wide" onClick={(event) => event.stopPropagation()}>
@@ -107,25 +144,10 @@ export function ThemePanel({ onClose }: Props) {
         </div>
         <p className="muted small">{t("theme.subtitle")}</p>
 
-        <section className="theme-section">
-          <h3>{t("theme.presetsTitle")}</h3>
-          <div className="theme-grid">
-            {BUILTIN_THEMES.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={theme.id === preset.id ? "theme-card active" : "theme-card"}
-                onClick={() => chooseBuiltin(preset)}
-              >
-                {previewSwatches(preset)}
-                <span className="theme-name">
-                  <span>{t(`theme.preset.${preset.id}` as MessageKey)}</span>
-                  {theme.id === preset.id && <span className="theme-check">✓</span>}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+        {presetSection(t("theme.presetsTitle"), "classic")}
+        {presetSection(t("theme.nationalTitle"), "national")}
+        {presetSection(t("theme.footballTitle"), "football")}
+        {presetSection(t("theme.basketballTitle"), "basketball")}
 
         <section className="theme-section">
           <h3>{t("theme.customTitle")}</h3>

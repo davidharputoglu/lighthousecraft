@@ -563,4 +563,7 @@ export const pt: Record<MessageKey, string> = {
   "theme.preset.ocean": "Oceano",
   "theme.preset.sunset": "Pôr do sol",
   "theme.preset.violet": "Violeta",
+  "theme.nationalTitle": "Seleções",
+  "theme.footballTitle": "Futebol — Süper Lig",
+  "theme.basketballTitle": "Basquetebol — Basketbol Süper Ligi",
 };
